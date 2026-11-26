@@ -73,6 +73,18 @@ slow `git status` ?
 maybe do `for mod in $(ls submodules | grep -v -e build- -e generate- -e linux-patch); do git config submodule.submodules/$mod.ignore dirty; done`
 also `GIT_TRACE_PERFORMANCE=1 git status`
 
+so pushing new branch just works: `git config --global push.autoSetupRemote true`
+
+### sign with ssh key
+
+```
+$ git config gpg.format ssh
+$ git config user.signingkey <PATH-TO-PUBLIC-KEY>
+$ git config commit.gpgsign true # otherwise do `git commit -S` every time
+```
+
+^ relevant for gcc forge
+
 ## podman repo
 
 ```
