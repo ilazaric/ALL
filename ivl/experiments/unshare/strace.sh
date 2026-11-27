@@ -39,6 +39,7 @@ IGNORED_SYSCALLS=(
     prlimit64
     uname
     arch_prctl
+    futex
     # hmm
     fstat
     newfstatat

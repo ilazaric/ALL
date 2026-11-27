@@ -16,3 +16,5 @@ dup2(3, 1)                      = 1
 close(3)                        = 0
 write(1, "0 1000 1", 8)         = -1 EPERM (Operation not permitted)
 ```
+
+seems writing to uid_map in child process doesnt work?
