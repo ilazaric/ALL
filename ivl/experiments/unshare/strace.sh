@@ -2,27 +2,25 @@
 
 set -euo pipefail
 
-# ./strace.sh ./root.sh /usr/bin/whoami:
-# 92  strace.log
-# 18  close
-# 14  openat
-# 9   read
+# ./strace.sh ./root.sh /usr/bin/id -u:
+# 90  strace.log
+# 17  close
+# 15  openat
+# 10  read
 # 6   pread64
 # 4   write
-# 4   lseek
+# 4   access
+# 3   lseek
 # 3   getppid
 # 3   getpid
 # 3   geteuid
 # 3   fcntl
 # 3   execve
 # 3   arch_prctl
-# 3   access
-# 2   socket
+# 2   statfs
 # 2   ioctl
 # 2   getegid
-# 2   connect
 # 1   unshare
-# 1   uname
 # 1   getuid
 # 1   getpgrp
 # 1   getgid
@@ -42,6 +40,7 @@ IGNORED_SYSCALLS=(
     set_tid_address
     rseq
     prlimit64
+    uname
     # hmm
     fstat
     newfstatat    
