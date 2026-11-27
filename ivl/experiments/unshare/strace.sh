@@ -13,8 +13,6 @@ set -euo pipefail
 #  5 prlimit64
 #  4 write
 #  4 lseek
-#  3 set_tid_address
-#  3 rseq
 #  3 getppid
 #  3 getpid
 #  3 geteuid
@@ -33,6 +31,22 @@ set -euo pipefail
 #  1 exit_group
 #  1 dup2
 
+IGNORED_SYSCALLS=(
+    getrandom
+    mmap
+    munmap
+    mprotect
+    brk
+    rt_sigaction
+    rt_sigprocmask
+    set_robust_list
+    get_robust_list
+    set_tid_address
+    rseq
+)
+
+IGNORED_SYSCALLS_EXPR="!$(printf '%q,' "${IGNORED_SYSCALLS[@]}")"
+
 echo > strace.log
-/usr/bin/strace -e '!mmap,rt_sigaction,rt_sigprocmask,mprotect,brk,munmap,getrandom,set_robust_list,get_robust_list' -f -s 4096 -v -o strace.log "$@"
+/usr/bin/strace -e "$IGNORED_SYSCALLS_EXPR" -f -s 4096 -v -o strace.log "$@"
 cat strace.log
