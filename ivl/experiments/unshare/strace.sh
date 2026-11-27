@@ -3,21 +3,18 @@
 set -euo pipefail
 
 # ./strace.sh ./root.sh /usr/bin/id -u:
-# 90  strace.log
+# 81  strace.log
 # 17  close
 # 15  openat
 # 10  read
 # 6   pread64
 # 4   write
-# 4   access
 # 3   lseek
 # 3   getppid
 # 3   getpid
 # 3   geteuid
 # 3   fcntl
 # 3   execve
-# 3   arch_prctl
-# 2   statfs
 # 2   ioctl
 # 2   getegid
 # 1   unshare
@@ -41,9 +38,12 @@ IGNORED_SYSCALLS=(
     rseq
     prlimit64
     uname
+    arch_prctl
     # hmm
     fstat
-    newfstatat    
+    newfstatat
+    access
+    statfs
 )
 
 IGNORED_SYSCALLS_EXPR="!$(printf '%q,' "${IGNORED_SYSCALLS[@]}")"
