@@ -14,8 +14,6 @@ set -euo pipefail
 #  4 write
 #  4 lseek
 #  3 set_tid_address
-#  3 set_robust_list
-#  3 rt_sigprocmask
 #  3 rseq
 #  3 getppid
 #  3 getpid
@@ -36,5 +34,5 @@ set -euo pipefail
 #  1 dup2
 
 echo > strace.log
-/usr/bin/strace -e '!mmap,rt_sigaction,mprotect,brk,munmap,getrandom' -f -s 4096 -v -o strace.log "$@"
+/usr/bin/strace -e '!mmap,rt_sigaction,rt_sigprocmask,mprotect,brk,munmap,getrandom,set_robust_list,get_robust_list' -f -s 4096 -v -o strace.log "$@"
 cat strace.log
