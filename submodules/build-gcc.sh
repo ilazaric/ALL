@@ -22,6 +22,7 @@ PURGE_OLD_INSTALL=0
 TARGETS=""
 LINKER=""
 ADDED_CONFIG_OPTIONS=()
+SANITIZE=0
 
 function print_help() {
     echo './build-gcc.sh -- script to compile g++
@@ -39,6 +40,9 @@ options:
 
   --mold
     as-if `--linker mold`
+
+  --sanitize
+    enable address and undefined behaviour sanitizers
 
   --install
     run `make install` after successful build, fail if install already exists
@@ -96,6 +100,9 @@ do
         "--mold")
             LINKER="mold"
             ;;
+        "--sanitize")
+            SANITIZE=1
+            ;;
         "--linker")
             LINKER="$1"
             shift
@@ -151,10 +158,13 @@ then
     PREFIX="$PREFIX-$ADDED_SUFFIX"
 fi
 
+BUILD_FLAGS="-O2 -g" # -ggdb -fno-omit-frame-pointer -static"
+TARGET_FLAGS="-O2 -g" # -ggdb -fno-omit-frame-pointer -static"
 if [ "$LINKER" != "" ]
 then
     OBJ_DIR="$OBJ_DIR-$LINKER"
-    ADDED_CONFIG_OPTIONS+=("--with-stage1-ldflags=-fuse-ld=$LINKER")
+    BUILD_FLAGS="$BUILD_FLAGS -fuse-ld=$LINKER"
+    # ADDED_CONFIG_OPTIONS+=("--with-stage1-ldflags=-fuse-ld=$LINKER")
 fi
 
 if [ $EXTEND_PATHS -eq 1 ]
@@ -168,6 +178,21 @@ then
     export PATH="/usr/lib/ccache:$PATH"
     OBJ_DIR="$OBJ_DIR-ccache"
 fi
+
+if [ $SANITIZE -eq 1 ]
+then
+    OBJ_DIR="$OBJ_DIR-sanitize"
+    BUILD_FLAGS="$BUILD_FLAGS -DUBSAN_BOOTSTRAP -fsanitize=address -fsanitize=undefined -fno-omit-frame-pointer"
+    export ASAN_OPTIONS=detect_leaks=0:use_odr_indicator=1
+fi
+
+ADDED_CONFIG_OPTIONS+=(CFLAGS="$BUILD_FLAGS")
+ADDED_CONFIG_OPTIONS+=(CXXFLAGS="$BUILD_FLAGS")
+ADDED_CONFIG_OPTIONS+=(LDFLAGS="$BUILD_FLAGS")
+
+ADDED_CONFIG_OPTIONS+=(CFLAGS_FOR_TARGET="$TARGET_FLAGS")
+ADDED_CONFIG_OPTIONS+=(CXXFLAGS_FOR_TARGET="$TARGET_FLAGS")
+ADDED_CONFIG_OPTIONS+=(LDFLAGS_FOR_TARGET="$TARGET_FLAGS")
 
 set +x
 echo
@@ -206,6 +231,7 @@ then
         --disable-libstdcxx-debug        \
         --enable-libstdcxx-backtrace     \
         --disable-bootstrap              \
+        --disable-libsanitizer           \
         --disable-libvtv                 \
         --disable-libssp                 \
         --disable-libffi                 \
@@ -221,16 +247,30 @@ else
     cd "$OBJ_DIR"
 fi
 
+# if [ $SANITIZE -eq 1 ]
+# then
+#     unset STAGE1_CFLAGS
+#     unset STAGE1_CXXFLAGS
+#     unset STAGE1_LDFLAGS
+# fi
+
 if [ $NO_BUILD -eq 1 ]
 then
     echo "terminating without building ..."
     exit 0
 fi
 
+# export LD_PRELOAD=/lib/x86_64-linux-gnu/libasan.so.8
+
+# file "/run/user/$(id -u)/bus"
+# exit 1
+
 # TODO: would be better to not unset it in first place
-DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
-  systemd-run --user --scope \
-  -p OOMPolicy=kill \
+# DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
+#   systemd-run --user --scope \
+#   -p OOMPolicy=kill \
+
+
   choom -n 1000 -- \
   env -u DBUS_SESSION_BUS_ADDRESS -u INVOCATION_ID -- \
   make -j "$PARALLELISM" $TARGETS
