@@ -103,3 +103,30 @@ podman run \
 ## apt
 
 to disable asking for random stuff (like tzdata): `DEBIAN_FRONTEND=noninteractive`
+
+## human readable tar
+
+```
+sudo apt install golang-go
+go install golang.org/x/exp/cmd/txtar@latest
+export PATH="/home/ilazaric/go/bin:$PATH"
+```
+
+```
+$ tree
+.
+|-- dir
+|   `-- bar
+`-- foo
+
+2 directories, 2 files
+$ cat foo
+1 2 3
+$ cat dir/bar
+a b c
+$ txtar . < /dev/null # asks for comment on stdin
+-- dir/bar --
+a b c
+-- foo --
+1 2 3
+```
