@@ -158,13 +158,12 @@ then
     PREFIX="$PREFIX-$ADDED_SUFFIX"
 fi
 
-BUILD_FLAGS="-O2 -g" # -ggdb -fno-omit-frame-pointer -static"
-TARGET_FLAGS="-O2 -g" # -ggdb -fno-omit-frame-pointer -static"
+BUILD_FLAGS="-O2 -g -fno-omit-frame-pointer"
+TARGET_FLAGS="-O2 -g -fno-omit-frame-pointer"
 if [ "$LINKER" != "" ]
 then
     OBJ_DIR="$OBJ_DIR-$LINKER"
     BUILD_FLAGS="$BUILD_FLAGS -fuse-ld=$LINKER"
-    # ADDED_CONFIG_OPTIONS+=("--with-stage1-ldflags=-fuse-ld=$LINKER")
 fi
 
 if [ $EXTEND_PATHS -eq 1 ]
