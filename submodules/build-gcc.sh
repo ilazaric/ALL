@@ -158,8 +158,21 @@ then
     PREFIX="$PREFIX-$ADDED_SUFFIX"
 fi
 
-BUILD_FLAGS="-O2 -g -fno-omit-frame-pointer"
-TARGET_FLAGS="-O2 -g -fno-omit-frame-pointer"
+# life is easier when you have frame pointers.
+# stacktraces dont need to touch dwarf.
+# (obviously need dwarf if you care about symbol names though)
+# tools like perf should be happy with it.
+# fedora: https://fedoraproject.org/wiki/Changes/fno-omit-frame-pointer
+# ubuntu: https://ubuntu.com/blog/ubuntu-performance-engineering-with-frame-pointers-by-default
+FRAME_POINTER="-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer"
+
+COMMON_FLAGS="-O2 -g $FRAME_POINTER"
+
+# if we want to mess with compilation flags,
+# we probably dont want to do so for consumers of `*FLAGS_FOR_TARGET`.
+# iirc asan build breaks otherwise.
+BUILD_FLAGS="$COMMON_FLAGS"
+TARGET_FLAGS="$COMMON_FLAGS"
 if [ "$LINKER" != "" ]
 then
     OBJ_DIR="$OBJ_DIR-$LINKER"
@@ -185,6 +198,7 @@ then
     export ASAN_OPTIONS=detect_leaks=0:use_odr_indicator=1
 fi
 
+# TODO: might be able to go via TFLAGS instead
 ADDED_CONFIG_OPTIONS+=(CFLAGS="$BUILD_FLAGS")
 ADDED_CONFIG_OPTIONS+=(CXXFLAGS="$BUILD_FLAGS")
 ADDED_CONFIG_OPTIONS+=(LDFLAGS="$BUILD_FLAGS")
@@ -227,10 +241,10 @@ then
         --disable-multilib               \
         --prefix="$PREFIX"               \
         --enable-languages=c,c++         \
+        --enable-frame-pointer           \
         --disable-libstdcxx-debug        \
         --enable-libstdcxx-backtrace     \
         --disable-bootstrap              \
-        --disable-libsanitizer           \
         --disable-libvtv                 \
         --disable-libssp                 \
         --disable-libffi                 \
