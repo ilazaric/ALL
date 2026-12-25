@@ -19,7 +19,7 @@ USE_CCACHE=0
 ADDED_SUFFIX=""
 NO_BUILD=0
 PURGE_OLD_INSTALL=0
-TARGETS=""
+TARGETS=()
 LINKER=""
 ADDED_CONFIG_OPTIONS=()
 SANITIZE=0
@@ -31,9 +31,8 @@ options:
   -j NUM
     number of processes allowed to run in parallel, defaults to $(nproc)
 
-  --targets <string>
-    pass string to `make`, expands without quotes,
-    so `--targets "foo bar"` makes sense
+  --targets <string>...
+    pass strings to `make`, consumes all args
 
   --linker <string>
     passes to `--fuse-ld={}`
@@ -94,8 +93,8 @@ do
             shift
             ;;
         "--targets")
-            TARGETS="$1"
-            shift
+            TARGETS=("$@")
+            break
             ;;
         "--mold")
             LINKER="mold"
@@ -152,10 +151,10 @@ fi
 
 set -x
 
-if [ "$ADDED_SUFFIX" != "" ]
+if [ "${ADDED_SUFFIX}" != "" ]
 then
-    OBJ_DIR="$OBJ_DIR-$ADDED_SUFFIX"
-    PREFIX="$PREFIX-$ADDED_SUFFIX"
+    OBJ_DIR+="-${ADDED_SUFFIX}"
+    PREFIX+="-${ADDED_SUFFIX}"
 fi
 
 # life is easier when you have frame pointers.
@@ -175,26 +174,26 @@ BUILD_FLAGS="$COMMON_FLAGS"
 TARGET_FLAGS="$COMMON_FLAGS"
 if [ "$LINKER" != "" ]
 then
-    OBJ_DIR="$OBJ_DIR-$LINKER"
-    BUILD_FLAGS="$BUILD_FLAGS -fuse-ld=$LINKER"
+    OBJ_DIR+="-$LINKER"
+    BUILD_FLAGS+=" -fuse-ld=$LINKER"
 fi
 
 if [ $EXTEND_PATHS -eq 1 ]
 then
-    OBJ_DIR="$OBJ_DIR-$CHECKING"
-    PREFIX="$PREFIX-$CHECKING"
+    OBJ_DIR+="-$CHECKING"
+    PREFIX+="-$CHECKING"
 fi
 
 if [ $USE_CCACHE -eq 1 ]
 then
     export PATH="/usr/lib/ccache:$PATH"
-    OBJ_DIR="$OBJ_DIR-ccache"
+    OBJ_DIR+="-ccache"
 fi
 
 if [ $SANITIZE -eq 1 ]
 then
-    OBJ_DIR="$OBJ_DIR-sanitize"
-    BUILD_FLAGS="$BUILD_FLAGS -DUBSAN_BOOTSTRAP -fsanitize=address -fsanitize=undefined -fno-omit-frame-pointer"
+    OBJ_DIR+="-sanitize"
+    BUILD_FLAGS+=" -DUBSAN_BOOTSTRAP -fsanitize=address -fsanitize=undefined"
     export ASAN_OPTIONS=detect_leaks=0:use_odr_indicator=1
 fi
 
@@ -286,7 +285,7 @@ fi
 
   choom -n 1000 -- \
   env -u DBUS_SESSION_BUS_ADDRESS -u INVOCATION_ID -- \
-  make -j "$PARALLELISM" $TARGETS
+  make -j "$PARALLELISM" "${TARGETS[@]}"
 
 if [ $PURGE_OLD_INSTALL -eq 1 ]
 then
