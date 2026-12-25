@@ -48,7 +48,7 @@ struct unique_ptr {
   // * swap
   constexpr void swap(unique_ptr& other) noexcept {
     using std::swap;
-    swap(data, other.data);
+    swap(base, other.base);
     swap(alloc, other.alloc);
   }
 
