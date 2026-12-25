@@ -181,3 +181,17 @@ Removes LaTeX preview overlays in region or entire buffer."
 (set-selection-coding-system 'utf-8)
 (prefer-coding-system 'utf-8)
 (define-coding-system-alias 'UTF-8 'utf-8)
+
+;; C-x C-e -- eval-last-sexp -- good when editing .emacs, to apply change to running emacs
+
+;; requires `sudo apt install wl-clipboard`
+(global-set-key (kbd "C-c w")
+  (lambda (beg end)
+    (interactive "r")
+    (call-process-region beg end "wl-copy")))
+
+(require 'ansi-color)
+
+(defun ansi-color-buffer ()
+  (interactive)
+  (ansi-color-apply-on-region (point-min) (point-max) t))
