@@ -23,6 +23,8 @@ TARGETS=()
 LINKER=""
 ADDED_CONFIG_OPTIONS=()
 SANITIZE=0
+OPT_LEVEL="2"
+DBG_LEVEL=""
 
 function print_help() {
     echo './build-gcc.sh -- script to compile g++
@@ -30,6 +32,12 @@ function print_help() {
 options:
   -j NUM
     number of processes allowed to run in parallel, defaults to $(nproc)
+
+  --opt-level STR
+    use `-O${STR}`, default: 2
+
+  --dbg-level STR
+    use `-g${STR}`, default: "" (empty string, so -g, so -g2)
 
   --targets <string>...
     pass strings to `make`, consumes all args
@@ -90,6 +98,14 @@ do
     case "$OPTION" in
         "-j")
             PARALLELISM="$1"
+            shift
+            ;;
+        "--opt-level")
+            OPT_LEVEL="$1"
+            shift
+            ;;
+        "--dbg-level")
+            DBG_LEVEL="$1"
             shift
             ;;
         "--targets")
@@ -165,7 +181,11 @@ fi
 # ubuntu: https://ubuntu.com/blog/ubuntu-performance-engineering-with-frame-pointers-by-default
 FRAME_POINTER="-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer"
 
-COMMON_FLAGS="-O2 -g $FRAME_POINTER"
+COMMON_FLAGS="$FRAME_POINTER"
+COMMON_FLAGS+=" -O${OPT_LEVEL}"
+COMMON_FLAGS+=" -g${DBG_LEVEL}"
+# TODO: might not be correct with weird symlinky setups
+COMMON_FLAGS+=" -ffile-prefix-map=${SRC_DIR}/="
 
 # if we want to mess with compilation flags,
 # we probably dont want to do so for consumers of `*FLAGS_FOR_TARGET`.
@@ -196,6 +216,9 @@ then
     BUILD_FLAGS+=" -DUBSAN_BOOTSTRAP -fsanitize=address -fsanitize=undefined"
     export ASAN_OPTIONS=detect_leaks=0:use_odr_indicator=1
 fi
+
+BUILD_FLAGS+=" -ffile-prefix-map=${OBJ_DIR}=gcc-objdir"
+TARGET_FLAGS+=" -ffile-prefix-map=${OBJ_DIR}=gcc-objdir"
 
 # TODO: might be able to go via TFLAGS instead
 ADDED_CONFIG_OPTIONS+=(CFLAGS="$BUILD_FLAGS")
@@ -238,21 +261,12 @@ then
     cd "$OBJ_DIR"
     "$SRC_DIR/configure"                 \
         --disable-multilib               \
+        --disable-bootstrap              \
         --prefix="$PREFIX"               \
         --enable-languages=c,c++         \
         --enable-frame-pointer           \
-        --disable-libstdcxx-debug        \
         --enable-libstdcxx-backtrace     \
-        --disable-bootstrap              \
-        --disable-libvtv                 \
-        --disable-libssp                 \
-        --disable-libffi                 \
         --with-system-zlib               \
-        --without-isl                    \
-        --disable-libstdcxx-pch          \
-        --disable-libgomp                \
-        --disable-libquadmath            \
-        --disable-nls                    \
         --enable-checking="$CHECKING"    \
         "${ADDED_CONFIG_OPTIONS[@]}"
 else
