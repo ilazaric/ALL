@@ -10,19 +10,19 @@ namespace ivl::alloc {
   // everything used [lo, hi] convention, not [lo, hi>
   // TODO: probably change ^
   // TODO: lo, len might make even more sense
-  template <std::size_t LeafCount>
+  template <size_t LeafCount>
   struct SegmentTree {
-    static constexpr std::size_t LENGTH = std::bit_ceil(LeafCount);
+    static constexpr size_t LENGTH = std::bit_ceil(LeafCount);
 
     static_assert(LENGTH <= (1ULL << 31));
 
     // TODO: try manually unrolling stuff
 
     struct Node {
-      std::uint32_t left_free;
-      std::uint32_t max_free;
+      uint32_t left_free;
+      uint32_t max_free;
 
-      void rebuild(std::uint32_t len, const Node& left, const Node& right) {
+      void rebuild(uint32_t len, const Node& left, const Node& right) {
         if (left.left_free == len / 2) {
           left_free = len / 2 + right.left_free;
           max_free  = left_free;
@@ -33,7 +33,7 @@ namespace ivl::alloc {
       }
 
       template <bool Kind>
-      void modify([[maybe_unused]] std::uint32_t len) {
+      void modify([[maybe_unused]] uint32_t len) {
         if constexpr (Kind) {
           left_free = max_free = len;
         } else {
@@ -45,17 +45,17 @@ namespace ivl::alloc {
     Node data[LENGTH * 2];
 
     SegmentTree() {
-      for (std::uint32_t idx = 0; idx < LeafCount; ++idx)
+      for (uint32_t idx = 0; idx < LeafCount; ++idx)
         data[idx + LENGTH].left_free = data[idx + LENGTH].max_free = 1;
-      for (std::uint32_t idx = LeafCount; idx < LENGTH; ++idx)
+      for (uint32_t idx = LeafCount; idx < LENGTH; ++idx)
         data[idx + LENGTH].left_free = data[idx + LENGTH].max_free = 1;
-      for (std::uint32_t idx = LENGTH - 1; idx; --idx)
+      for (uint32_t idx = LENGTH - 1; idx; --idx)
         data[idx].rebuild(LENGTH / std::bit_floor(idx), data[idx * 2], data[idx * 2 + 1]);
     }
 
-    static constexpr std::uint32_t FAILURE = -1;
+    static constexpr uint32_t FAILURE = -1;
 
-    void refresh_upwards(std::uint32_t idx, std::uint32_t len) {
+    void refresh_upwards(uint32_t idx, uint32_t len) {
       while (idx) {
         data[idx].rebuild(len, data[idx * 2], data[idx * 2 + 1]);
         idx /= 2;
@@ -64,7 +64,7 @@ namespace ivl::alloc {
     }
 
     template <bool Kind>
-    void modify(std::uint32_t idx, std::uint32_t lo, std::uint32_t hi, std::uint32_t leftlen) {
+    void modify(uint32_t idx, uint32_t lo, uint32_t hi, uint32_t leftlen) {
       while (lo != hi) {
         if (leftlen >= (hi - lo + 1) / 2) {
           data[idx * 2].template modify<Kind>((hi - lo + 1) / 2);
@@ -84,10 +84,10 @@ namespace ivl::alloc {
       refresh_upwards(idx / 2, 2);
     }
 
-    std::uint32_t take(std::uint32_t reqlen) {
-      std::uint32_t idx = 1;
-      std::uint32_t lo  = 0;
-      std::uint32_t hi  = LENGTH - 1;
+    uint32_t take(uint32_t reqlen) {
+      uint32_t idx = 1;
+      uint32_t lo  = 0;
+      uint32_t hi  = LENGTH - 1;
       if (data[idx].max_free < reqlen) return FAILURE;
 
       while (true) {
@@ -108,10 +108,10 @@ namespace ivl::alloc {
       // std::unreachable();
     }
 
-    void give(std::uint32_t reqlen, std::uint32_t loc) {
-      std::uint32_t idx = 1;
-      std::uint32_t lo  = 0;
-      std::uint32_t hi  = LENGTH - 1;
+    void give(uint32_t reqlen, uint32_t loc) {
+      uint32_t idx = 1;
+      uint32_t lo  = 0;
+      uint32_t hi  = LENGTH - 1;
       while (loc) {
         if (loc >= (hi - lo + 1) / 2) {
           loc -= (hi - lo + 1) / 2;

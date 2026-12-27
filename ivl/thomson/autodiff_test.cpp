@@ -6,7 +6,7 @@ autodiff_t polynomial(const std::vector<double>& coefs, const autodiff_t& arg) {
   contract_assert(arg.output_size() == 1);
   contract_assert(arg.diff_rank() >= 1);
   autodiff_t ret(arg.shape());
-  for (std::size_t i = coefs.size() - 1; i + 1; --i) {
+  for (size_t i = coefs.size() - 1; i + 1; --i) {
     ret.data[0][0] += coefs[i];
     if (i) ret = dot(ret, arg);
   }
@@ -31,7 +31,7 @@ autodiff_t exp_bad(const autodiff_t& arg) {
   autodiff_t ret(arg.shape());
   autodiff_t tmp(arg.shape());
   tmp.data[0][0] = 1;
-  for (std::size_t i = 0; i < 10000; ++i) {
+  for (size_t i = 0; i < 10000; ++i) {
     ret += tmp;
     tmp /= i + 1.0;
     tmp = dot(tmp, arg);
@@ -48,13 +48,13 @@ autodiff_t exp_good(const autodiff_t& arg) {
   contract_assert(arg.output_size() == 1);
   autodiff_t ret(arg.shape());
   ret.data[0][0] = std::exp(arg.data[0][0]);
-  for (std::size_t i = 1; i < arg.diff_rank(); ++i) {
+  for (size_t i = 1; i < arg.diff_rank(); ++i) {
     autodiff_t tmp(arg.shape());
     tmp.data[i] = arg.data[i];
     autodiff_t tmp2(arg.shape());
     tmp2.data[0][0] = 1.0;
-    std::size_t cnt = (arg.diff_rank() - 1) / i + 1;
-    for (std::size_t j = 0; j < cnt; ++j) {
+    size_t cnt = (arg.diff_rank() - 1) / i + 1;
+    for (size_t j = 0; j < cnt; ++j) {
       tmp2 = dot(tmp2, tmp);
       tmp2 /= (double)(cnt - j);
       tmp2.data[0][0] = 1.0;
@@ -70,7 +70,7 @@ autodiff_t exp_best(autodiff_t arg) {
   double final_coef = std::exp(arg.data[0][0]);
   arg.data[0][0] = 0.0;
   ret.data[0][0] = 1.0;
-  for (std::size_t r = 1; r < arg.diff_rank(); ++r) {
+  for (size_t r = 1; r < arg.diff_rank(); ++r) {
     ret = dot(ret, arg);
     ret /= (double)(arg.diff_rank() - r);
     ret.data[0][0] = 1.0;
@@ -88,8 +88,8 @@ autodiff_t inverse(const autodiff_t& arg) {
   autodiff_t ret(arg.shape());
   double coef = -1.0 / arg.data[0][0];
   ret.data[0][0] = -coef;
-  for (std::size_t r = 1; r < arg.diff_rank(); ++r) {
-    for (std::size_t i = 0; i < arg.data[r].size(); ++i) {
+  for (size_t r = 1; r < arg.diff_rank(); ++r) {
+    for (size_t i = 0; i < arg.data[r].size(); ++i) {
       ret.data[r][i] = coef * dot_specific(arg, ret, r, i);
     }
   }
@@ -107,7 +107,7 @@ autodiff_t pow(autodiff_t arg, double e) {
   arg /= arg.data[0][0];
   arg.data[0][0] = 0.0;
   autodiff_t ret(arg.shape());
-  for (std::size_t r = arg.diff_rank(); r; --r) {
+  for (size_t r = arg.diff_rank(); r; --r) {
     ret = dot(ret, arg);
     ret *= (e - (double)(r - 1)) / (double)r;
     ret.data[0][0] = 1.0;
@@ -129,9 +129,9 @@ autodiff_t normed_distance(const autodiff_t& left, const autodiff_t& right) {
 autodiff_t evaluate(const autodiff_t& left, const autodiff_t& right) { return inverse(normed_distance(left, right)); }
 
 void show1(const autodiff_t& arg) {
-  for (std::size_t r = 0; r < arg.diff_rank(); ++r) {
+  for (size_t r = 0; r < arg.diff_rank(); ++r) {
     ivl::fmt::println("rank: {}", r);
-    for (std::size_t i = 0; i < arg.data[r].size(); ++i) ivl::fmt::println("data[r][{}] = {}", i, arg.data[r][i]);
+    for (size_t i = 0; i < arg.data[r].size(); ++i) ivl::fmt::println("data[r][{}] = {}", i, arg.data[r][i]);
   }
   ivl::fmt::println("");
 }
@@ -140,8 +140,8 @@ bool close(double a, double b) { return abs(a - b) < 1e-5; }
 
 bool close(const autodiff_t& a, const autodiff_t& b) {
   contract_assert(a.shape() == b.shape());
-  for (std::size_t r = 0; r < a.diff_rank(); ++r)
-    for (std::size_t i = 0; i < a.data[r].size(); ++i)
+  for (size_t r = 0; r < a.diff_rank(); ++r)
+    for (size_t i = 0; i < a.data[r].size(); ++i)
       if (!close(a.data[r][i], b.data[r][i])) return false;
   return true;
 }

@@ -12,33 +12,33 @@ namespace ivl::structs {
   template <typename T, typename Plus = std::plus<T>>
   struct Turnament {
     [[no_unique_address]] Plus plus;
-    std::size_t                length;
+    size_t                length;
     std::vector<T>             data;
 
     template <typename Rg, typename Pl = Plus>
     Turnament(Rg&& rg, Pl&& plus = Pl{})
-        : plus(FWD(plus)), length(std::bit_ceil((std::size_t)std::ranges::distance(rg))), data(length * 2) {
-      std::size_t idx = 0;
+        : plus(FWD(plus)), length(std::bit_ceil((size_t)std::ranges::distance(rg))), data(length * 2) {
+      size_t idx = 0;
       for (auto&& el : FWD(rg)) {
         data[length + idx++] = FWD(el);
       }
-      for (std::size_t idx = length - 1; idx; --idx) {
+      for (size_t idx = length - 1; idx; --idx) {
         data[idx] = plus(data[idx * 2], data[idx * 2 + 1]);
       }
     }
 
-    void set(std::size_t pos, auto&& val) {
+    void set(size_t pos, auto&& val) {
       data[pos + length] = FWD(val);
-      for (std::size_t idx = (pos + length) / 2; idx; idx /= 2)
+      for (size_t idx = (pos + length) / 2; idx; idx /= 2)
         data[idx] = plus(data[idx * 2], data[idx * 2 + 1]);
     }
 
-    const T& leaf(std::size_t pos) const { return data[pos + length]; }
+    const T& leaf(size_t pos) const { return data[pos + length]; }
 
     enum class Side { Left, Right };
 
     template <Side side = Side::Left>
-    std::optional<std::size_t> find(std::size_t lo, std::size_t hi, const auto& pred) {
+    std::optional<size_t> find(size_t lo, size_t hi, const auto& pred) {
       // TODO: try some TMP unrolling
       while (true) {
         // TODO: kill opt, return hi

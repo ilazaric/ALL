@@ -8,9 +8,9 @@
 
 struct Traits {
   inline static std::array<char, (1ULL << 20)> storage;
-  static constexpr std::size_t                 segment_tree_chunk_size = 64;
-  static constexpr std::size_t                 free_list_limit         = 256;
-  static constexpr std::size_t                 free_list_steal_coef    = 64;
+  static constexpr size_t                 segment_tree_chunk_size = 64;
+  static constexpr size_t                 free_list_limit         = 256;
+  static constexpr size_t                 free_list_steal_coef    = 64;
 };
 
 using Alloc = ivl::alloc::SmallPtrAllocator<char, Traits>;

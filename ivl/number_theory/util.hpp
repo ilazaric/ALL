@@ -16,15 +16,15 @@ namespace ivl::nt {
   // TODO: template stuff
 
   // the slow stupid form
-  bool is_prime(std::uint64_t n) {
+  bool is_prime(uint64_t n) {
     if (n <= 1) return false;
-    for (std::uint64_t p = 2; p * p <= n; ++p)
+    for (uint64_t p = 2; p * p <= n; ++p)
       if (n % p == 0) return false;
     return true;
   }
 
   template <typename T, typename U = std::multiplies<T>>
-  constexpr T power(T a, std::uint64_t e, U&& mul = U{}) {
+  constexpr T power(T a, uint64_t e, U&& mul = U{}) {
     if (e == 0) return T{1};
     // trying something new
     T r{a};
@@ -35,18 +35,18 @@ namespace ivl::nt {
     return r;
   }
 
-  template <std::uint32_t Mod = 0_u32>
+  template <uint32_t Mod = 0_u32>
   struct multiplies {
-    constexpr std::uint32_t operator()(std::uint32_t a, std::uint32_t b) const {
-      return (std::uint32_t)((std::uint64_t)a * b % Mod);
+    constexpr uint32_t operator()(uint32_t a, uint32_t b) const {
+      return (uint32_t)((uint64_t)a * b % Mod);
     }
   };
 
   template <>
   struct multiplies<0_u32> {
-    std::uint32_t Mod;
+    uint32_t Mod;
 
-    constexpr multiplies(std::uint32_t Mod) : Mod(Mod) {}
+    constexpr multiplies(uint32_t Mod) : Mod(Mod) {}
 
     constexpr multiplies(const multiplies&) = default;
     constexpr multiplies(multiplies&&)      = default;
@@ -57,8 +57,8 @@ namespace ivl::nt {
 
     constexpr ~multiplies() = default;
 
-    constexpr std::uint32_t operator()(std::uint32_t a, std::uint32_t b) const {
-      return (std::uint32_t)((std::uint64_t)a * (std::uint64_t)b % Mod);
+    constexpr uint32_t operator()(uint32_t a, uint32_t b) const {
+      return (uint32_t)((uint64_t)a * (uint64_t)b % Mod);
     }
   };
 
@@ -66,7 +66,7 @@ namespace ivl::nt {
   template <typename T>
   multiplies(T&&) -> multiplies<0_u32>;
 
-  constexpr std::uint64_t gcd(std::uint64_t a, std::uint64_t b) {
+  constexpr uint64_t gcd(uint64_t a, uint64_t b) {
     if (a == 0 || b == 0) return a + b;
 
     int final_shift = std::min(std::countr_zero(a), std::countr_zero(b));
@@ -83,12 +83,12 @@ namespace ivl::nt {
     }
   }
 
-  constexpr std::pair<std::int64_t, std::int64_t> extended_euclid(std::uint32_t a, std::uint32_t b) {
+  constexpr std::pair<int64_t, int64_t> extended_euclid(uint32_t a, uint32_t b) {
     if (a == 0) return {0, 1};
     if (b == 0) return {1, 0};
 
-    std::pair<std::int64_t, std::int64_t> ap{1, 0};
-    std::pair<std::int64_t, std::int64_t> bp{0, 1};
+    std::pair<int64_t, int64_t> ap{1, 0};
+    std::pair<int64_t, int64_t> bp{0, 1};
 
     while (b) {
       auto ratio = a / b;
@@ -103,7 +103,7 @@ namespace ivl::nt {
   }
 
   // alt strategy would be a**(phi(m)-1)
-  constexpr std::uint32_t modular_inverse(std::uint32_t a, std::uint32_t m) {
+  constexpr uint32_t modular_inverse(uint32_t a, uint32_t m) {
     assert(gcd(a, m) == 1);
 
     auto [ac, mc] = extended_euclid(a, m);
@@ -111,15 +111,15 @@ namespace ivl::nt {
     return ac < 0 ? ac + m : ac;
   }
 
-  struct GarnerVector : std::vector<std::uint32_t> {
-    using std::vector<std::uint32_t>::vector;
+  struct GarnerVector : std::vector<uint32_t> {
+    using std::vector<uint32_t>::vector;
   };
 
   struct GarnerTable {
-    std::vector<std::uint32_t>              mods;
-    std::vector<std::vector<std::uint32_t>> invs;
+    std::vector<uint32_t>              mods;
+    std::vector<std::vector<uint32_t>> invs;
 
-    GarnerTable(std::span<const std::uint32_t> arg) {
+    GarnerTable(std::span<const uint32_t> arg) {
       mods.reserve(arg.size());
       for (auto mod : arg)
         mods.push_back(mod);
@@ -130,14 +130,14 @@ namespace ivl::nt {
           invs[i].push_back(modular_inverse(arg[j], arg[i]));
     }
 
-    GarnerVector convert_representation(const std::uint32_t* in) const {
+    GarnerVector convert_representation(const uint32_t* in) const {
       GarnerVector out(mods.size());
 
       for (auto i : std::views::indices(mods.size())) {
-        std::uint64_t val = in[i];
+        uint64_t val = in[i];
         for (auto j : std::views::indices(i))
           val = (val - out[j] + mods[i]) * invs[i][j] % mods[i];
-        out[i] = (std::uint32_t)val;
+        out[i] = (uint32_t)val;
       }
 
       return out;
@@ -160,21 +160,21 @@ namespace ivl::nt {
     }
   };
 
-  // std::vector<std::uint32_t> garner(const std::uint32_t* in, const GarnerStuff& gs){
-  //   std::vector<std::uint32_t> out(gs.mods.size());
+  // std::vector<uint32_t> garner(const uint32_t* in, const GarnerStuff& gs){
+  //   std::vector<uint32_t> out(gs.mods.size());
 
   //   for (auto i : std::views::indices(gs.mods.size())){
-  //     std::uint64_t val = in[i];
+  //     uint64_t val = in[i];
   //     for (auto j : std::views::indices(i))
   //       val = (val - out[j] + gs.mods[i]) * gs.invs[i][j] % gs.mods[i];
-  //     out[i] = (std::uint32_t)val;
+  //     out[i] = (uint32_t)val;
   //   }
 
   //   return out;
   // }
 
   // template<typename T>
-  // T garner_apply(const std::vector<std::uint32_t>& g, const GarnerStuff& gs){
+  // T garner_apply(const std::vector<uint32_t>& g, const GarnerStuff& gs){
   //   T out{g.back()};
   //   for (auto idx : std::views::indices(g.size()-1) | std::views::reverse)
   //     out = out * gs.mods[idx] + g[idx];

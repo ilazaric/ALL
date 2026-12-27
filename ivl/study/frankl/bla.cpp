@@ -14,26 +14,26 @@
 
 std::mt19937 gen(42);
 
-constexpr std::size_t N       = 10;
-constexpr std::size_t MAXSIZE = (1uz << N);
+constexpr size_t N       = 10;
+constexpr size_t MAXSIZE = (1uz << N);
 
 using Fam = Family<N>;
 
-using Set = std::size_t;
+using Set = size_t;
 
 // // using Fam = std::bitset<MAXSIZE>;
 // struct Fam : std::bitset<MAXSIZE> {
 //   using std::bitset<MAXSIZE>::operator<;
 // };
-// // using MultiFam = std::array<std::size_t, MAXSIZE>;
+// // using MultiFam = std::array<size_t, MAXSIZE>;
 
 Fam reduce(const Fam&);
 
 std::ostream& operator<<(std::ostream& out, const Fam& af) {
   auto f = reduce(af);
-  for (std::size_t set = 1; set < MAXSIZE; ++set)
+  for (size_t set = 1; set < MAXSIZE; ++set)
     if (f[set]) {
-      for (std::size_t idx = 0; idx < N; ++idx)
+      for (size_t idx = 0; idx < N; ++idx)
         if (set & (1uz << idx)) out << (char)('a' + idx);
       out << " ";
     }
@@ -41,7 +41,7 @@ std::ostream& operator<<(std::ostream& out, const Fam& af) {
 }
 
 Set random_set() {
-  std::uniform_int_distribution<std::size_t> dist(0, MAXSIZE - 1);
+  std::uniform_int_distribution<size_t> dist(0, MAXSIZE - 1);
   return dist(gen);
 }
 
@@ -92,7 +92,7 @@ struct Generator {
       while (family.test(set))
         set = random_set();
 
-      for (std::size_t idx = 0; idx < MAXSIZE; ++idx)
+      for (size_t idx = 0; idx < MAXSIZE; ++idx)
         if (family.test(idx)) family.set(idx | set);
     } while (seen.count(family));
 
@@ -108,10 +108,10 @@ bool timeout() {
 }
 
 bool test_frankl(const Fam& f) {
-  std::array<std::size_t, N> counts{};
-  for (std::size_t set = 0; set < MAXSIZE; ++set)
+  std::array<size_t, N> counts{};
+  for (size_t set = 0; set < MAXSIZE; ++set)
     if (f.test(set)) {
-      for (std::size_t idx = 0; idx < N; ++idx)
+      for (size_t idx = 0; idx < N; ++idx)
         if (set & (1uz << idx)) ++counts[idx];
     }
   return std::ranges::max(counts) * 2 >= f.count();
@@ -119,22 +119,22 @@ bool test_frankl(const Fam& f) {
 
 // bool test_multiconj(const Fam& f){
 //   MultiFam mf{};
-//   for (std::size_t set = 0; set < MAXSIZE; ++set)
+//   for (size_t set = 0; set < MAXSIZE; ++set)
 //     mf[set] = f[set];
-//   std::array<std::size_t, N> order;
+//   std::array<size_t, N> order;
 //   std::iota(order.begin(), order.end(), 0uz);
 //   std::ranges::shuffle(order, gen);
 //   for (auto idx : order){
-//     for (std::size_t set = 0; set < MAXSIZE; ++set)
+//     for (size_t set = 0; set < MAXSIZE; ++set)
 //       if (set & (1uz << idx)){
 //         mf[set ^ (1uz << idx)] += mf[set];
 //         mf[set] = 0;
 //       }
 
 //     auto mf2 = mf;
-//     for (std::size_t set = 0; set < MAXSIZE; ++set){
-//       std::size_t maxunder = 0;
-//       for (std::size_t idx = 0; idx < N; ++idx)
+//     for (size_t set = 0; set < MAXSIZE; ++set){
+//       size_t maxunder = 0;
+//       for (size_t idx = 0; idx < N; ++idx)
 //         if (set & (1uz << idx))
 //           maxunder = std::max(maxunder, mf2[set ^ (1uz << idx)]);
 
@@ -150,19 +150,19 @@ bool test_frankl(const Fam& f) {
 // }
 
 Fam reduce(const Fam& f) {
-  std::array<std::size_t, N> masks;
+  std::array<size_t, N> masks;
   std::ranges::fill(masks, (1uz << N) - 1);
-  for (std::size_t set = 0; set < MAXSIZE; ++set)
+  for (size_t set = 0; set < MAXSIZE; ++set)
     if (f[set])
-      for (std::size_t idx = 0; idx < N; ++idx)
+      for (size_t idx = 0; idx < N; ++idx)
         if (set & (1uz << idx)) masks[idx] &= set;
 
-  std::size_t mask = 0;
-  for (std::size_t idx = 0; idx < N; ++idx)
+  size_t mask = 0;
+  for (size_t idx = 0; idx < N; ++idx)
     if (std::countr_zero(masks[idx]) == idx) mask |= (1uz << idx);
 
   Fam out{};
-  for (std::size_t set = 0; set < MAXSIZE; ++set)
+  for (size_t set = 0; set < MAXSIZE; ++set)
     if (f[set]) out[set & mask] = true;
 
   return out;
@@ -171,10 +171,10 @@ Fam reduce(const Fam& f) {
 bool test_esize(const Fam& af) {
   auto f = reduce(af);
 
-  std::size_t sum   = 0;
-  std::size_t count = 0;
-  std::size_t mask  = 0;
-  for (std::size_t set = 0; set < MAXSIZE; ++set)
+  size_t sum   = 0;
+  size_t count = 0;
+  size_t mask  = 0;
+  for (size_t set = 0; set < MAXSIZE; ++set)
     if (f[set]) ++count, sum += std::popcount(set), mask |= set;
 
   if (2 * sum >= count * std::popcount(mask)) return true;
@@ -185,10 +185,10 @@ bool test_esize(const Fam& af) {
 double eval(const Fam& af) {
   auto f = reduce(af);
 
-  std::size_t sum   = 0;
-  std::size_t count = 0;
-  std::size_t mask  = 0;
-  for (std::size_t set = 0; set < MAXSIZE; ++set)
+  size_t sum   = 0;
+  size_t count = 0;
+  size_t mask  = 0;
+  for (size_t set = 0; set < MAXSIZE; ++set)
     if (f[set]) ++count, sum += std::popcount(set), mask |= set;
 
   return (double)sum / count / std::popcount(mask);
@@ -204,7 +204,7 @@ int main() {
   // }
 
   {
-    std::size_t repcount = 0;
+    size_t repcount = 0;
     Generator   gen;
     Fam         bestf = gen.get();
     double      out   = eval(bestf);
@@ -224,6 +224,6 @@ int main() {
   ATTACH_TEST(tester, test_frankl);
   // ATTACH_TEST(tester, test_multiconj);
   ATTACH_TEST(tester, test_esize);
-  for (std::size_t repcount = 0; not timeout(); ++repcount)
+  for (size_t repcount = 0; not timeout(); ++repcount)
     tester.test(gen.get());
 }

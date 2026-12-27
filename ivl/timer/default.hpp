@@ -43,30 +43,30 @@ namespace ivl::timer {
 
   } // namespace detail
 
-  std::int64_t gettimestamp() {
+  int64_t gettimestamp() {
 #ifdef IVL_USE_RDTSC
     return __rdtsc();
 #else
     timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
-    return (std::int64_t)ts.tv_sec * 1'000'000'000 + (std::int64_t)ts.tv_nsec;
+    return (int64_t)ts.tv_sec * 1'000'000'000 + (int64_t)ts.tv_nsec;
 #endif
   }
 
   struct StaticCollection {
     std::string_view file;
     std::string_view fn;
-    std::size_t      line;
+    size_t      line;
 
-    // std::vector<std::uint64_t> data;
-    std::uint64_t sum = 0;
-    std::uint64_t cnt = 0;
+    // std::vector<uint64_t> data;
+    uint64_t sum = 0;
+    uint64_t cnt = 0;
 
-    StaticCollection(std::string_view file, std::string_view fn, std::size_t line)
+    StaticCollection(std::string_view file, std::string_view fn, size_t line)
         : file(file), fn(fn), line(line) //,
     /*data()*/ {}
 
-    void add_timing(std::uint64_t duration_ns) {
+    void add_timing(uint64_t duration_ns) {
       sum += duration_ns;
       cnt += 1;
       // data.push_back(duration_ns);
@@ -76,8 +76,8 @@ namespace ivl::timer {
       std::cerr << std::endl;
       std::cerr << "TIMING DATA FOR " << file << ":" << fn << "(" << line << ")\n";
       std::cerr << "TOTAL CALL COUNT: " << cnt /*data.size()*/ << std::endl;
-      // std::uint64_t sec = 0;
-      std::uint64_t nsec = 0;
+      // uint64_t sec = 0;
+      uint64_t nsec = 0;
       nsec               = sum;
       // for (auto el : data){
       //   sec += el / 1'000'000'000;
@@ -94,11 +94,11 @@ namespace ivl::timer {
 
   struct ScopeTimer {
     StaticCollection& collection;
-    std::int64_t      start_ts;
+    int64_t      start_ts;
 
     ScopeTimer(StaticCollection& collection) : collection(collection), start_ts(gettimestamp()) {}
 
-    ~ScopeTimer() { collection.add_timing((std::uint64_t)(gettimestamp() - start_ts)); }
+    ~ScopeTimer() { collection.add_timing((uint64_t)(gettimestamp() - start_ts)); }
   };
 
   template <typename CSL>

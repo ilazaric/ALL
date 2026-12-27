@@ -16,10 +16,10 @@ using namespace ivl::literals::ints_exact;
 
 #include <ivl/timer>
 
-std::vector<std::uint64_t> sieve(std::uint64_t bound) {
-  std::vector<std::uint64_t> out;
+std::vector<uint64_t> sieve(uint64_t bound) {
+  std::vector<uint64_t> out;
   std::vector<bool>          marked(bound, false);
-  std::uint64_t              idx = 2;
+  uint64_t              idx = 2;
   for (; idx * idx < bound; ++idx)
     if (!marked[idx]) {
       out.push_back(idx);
@@ -35,13 +35,13 @@ auto range2vec(auto&& r) { return std::vector(r.begin(), r.end()); }
 
 auto primes3k2 = range2vec(sieve(1e8) | std::views::filter([](auto x) { return x % 3 == 2; }));
 
-bool valid(std::uint64_t k) {
+bool valid(uint64_t k) {
   while (k % 3 == 0)
     k /= 3;
   if (k % 3 == 2) return false;
-  for (std::uint64_t d = 2; d * d <= k; ++d)
+  for (uint64_t d = 2; d * d <= k; ++d)
     if (k % d == 0) {
-      std::uint32_t count = 0;
+      uint32_t count = 0;
       while (k % d == 0)
         k /= d, ++count;
       if (d % 3 == 2 && count % 2 == 1) return false;
@@ -49,7 +49,7 @@ bool valid(std::uint64_t k) {
   return true;
 }
 
-bool valid2(std::uint64_t k) {
+bool valid2(uint64_t k) {
   while (k % 3 == 0)
     k /= 3;
   if (k % 3 == 2) return false;
@@ -64,23 +64,23 @@ bool valid2(std::uint64_t k) {
   return true;
 }
 
-std::uint64_t compute_f_slow(std::uint64_t m) {
-  std::uint64_t count = 0;
+uint64_t compute_f_slow(uint64_t m) {
+  uint64_t count = 0;
   for (auto k : std::views::iota(m * m + 1, (m + 1) * (m + 1))) {
     if (valid(k)) ++count;
   }
   return count;
 }
 
-std::uint64_t compute_f_bit_faster(std::uint64_t m) {
-  std::uint64_t count = 0;
+uint64_t compute_f_bit_faster(uint64_t m) {
+  uint64_t count = 0;
   for (auto k : std::views::iota(m * m + 1, (m + 1) * (m + 1))) {
     if (valid2(k)) ++count;
   }
   return count;
 }
 
-std::uint32_t vp(std::uint64_t n, std::uint64_t p) {
+uint32_t vp(uint64_t n, uint64_t p) {
   auto count = 0_u32;
   while (true) {
     auto div = n / p;
@@ -91,13 +91,13 @@ std::uint32_t vp(std::uint64_t n, std::uint64_t p) {
   return count;
 }
 
-std::uint64_t reduce(std::uint64_t n, std::uint64_t p) {
+uint64_t reduce(uint64_t n, uint64_t p) {
   while (n % p == 0)
     n /= p;
   return n;
 }
 
-std::uint64_t compute_f_more_faster(std::uint64_t m) {
+uint64_t compute_f_more_faster(uint64_t m) {
   const auto        lo = m * m + 1;
   const auto        hi = (m + 1) * (m + 1);
   std::vector<char> dead(hi - lo, false);

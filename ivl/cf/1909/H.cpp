@@ -25,9 +25,9 @@ using namespace ivl::logger::default_logger;
 
 #include <ivl/timer>
 
-auto dists(std::uint32_t n) {
-  using Perm = std::vector<std::uint32_t>;
-  std::map<Perm, std::uint32_t> dist;
+auto dists(uint32_t n) {
+  using Perm = std::vector<uint32_t>;
+  std::map<Perm, uint32_t> dist;
   std::queue<Perm>              Q;
 
   Perm p(n);
@@ -57,24 +57,24 @@ auto dists(std::uint32_t n) {
   return dist;
 }
 
-using Perm = std::vector<std::uint32_t>;
+using Perm = std::vector<uint32_t>;
 
-Perm random_permutation(std::uint32_t n, auto& gen) {
+Perm random_permutation(uint32_t n, auto& gen) {
   Perm p(n);
   std::iota(p.begin(), p.end(), 0);
   std::ranges::shuffle(p, gen);
   return p;
 }
 
-std::uint64_t norm(const Perm& p) {
-  std::uint64_t out = 0;
+uint64_t norm(const Perm& p) {
+  uint64_t out = 0;
   for (auto i : std::views::indices(p.size()))
     out += i < p[i] ? p[i] - i : i - p[i];
   return out;
 }
 
 struct Move {
-  std::uint32_t l, r;
+  uint32_t l, r;
 
   struct EndSentinel {};
 
@@ -114,12 +114,12 @@ Perm operator*(Perm p, const std::vector<Move>& v) {
 template <auto Eval>
 Move greedy(const Perm& p) {
   Move          best_move;
-  std::uint64_t best_norm = -1;
+  uint64_t best_norm = -1;
   for (auto r : std::views::iota(1_u32, p.size()))
     for (auto l : std::views::indices(r))
       if (l % 2 != r % 2) {
         Move          current_move{l, r};
-        std::uint64_t current_norm = Eval(p * current_move);
+        uint64_t current_norm = Eval(p * current_move);
         if (best_norm > current_norm) {
           best_move = current_move;
           best_norm = current_norm;
@@ -128,8 +128,8 @@ Move greedy(const Perm& p) {
   return best_move;
 }
 
-std::uint32_t evaluate(Perm p, auto&& strat) {
-  std::uint32_t cnt = 0;
+uint32_t evaluate(Perm p, auto&& strat) {
+  uint32_t cnt = 0;
   while (norm(p) != 0) {
     auto mv = strat(p);
     p *= mv;
@@ -142,10 +142,10 @@ std::uint32_t evaluate(Perm p, auto&& strat) {
   return cnt;
 }
 
-std::uint64_t norm2(const Perm& p) {
-  std::uint64_t out = 0;
+uint64_t norm2(const Perm& p) {
+  uint64_t out = 0;
   for (auto i : std::views::indices(p.size()))
-    out += ((std::int64_t)p[i] - (std::int64_t)i) * ((std::int64_t)p[i] - (std::int64_t)i);
+    out += ((int64_t)p[i] - (int64_t)i) * ((int64_t)p[i] - (int64_t)i);
   return out;
 }
 
@@ -154,7 +154,7 @@ template <auto Delta>
 Move delta_greedy(const Perm& p) {
   using ET = decltype(Delta(p, 0));
   std::array<ET, 2>                           accs{0, 0};
-  std::array<std::pair<ET, std::uint32_t>, 2> max_seens{std::pair{0, -2}, std::pair{0, -1}};
+  std::array<std::pair<ET, uint32_t>, 2> max_seens{std::pair{0, -2}, std::pair{0, -1}};
   Move                                        best_move{0, 1};
   ET                                          best_eval = Delta(p, 0);
   for (auto i : std::views::indices(p.size() - 1)) {
@@ -173,26 +173,26 @@ Move delta_greedy(const Perm& p) {
   return best_move;
 }
 
-std::int64_t cubed(std::int64_t a, std::int64_t b) { return abs(a - b) * (a - b) * (a - b); }
+int64_t cubed(int64_t a, int64_t b) { return abs(a - b) * (a - b) * (a - b); }
 
-std::int64_t delta_norm3(const Perm& p, std::uint32_t i) {
+int64_t delta_norm3(const Perm& p, uint32_t i) {
   return cubed(p[i], i + 1) + cubed(p[i + 1], i) - cubed(p[i], i) - cubed(p[i + 1], i + 1);
 }
 
-std::int64_t delta_norm2(const Perm& p, std::uint32_t i) { return (std::int64_t)p[i + 1] - (std::int64_t)p[i]; }
+int64_t delta_norm2(const Perm& p, uint32_t i) { return (int64_t)p[i + 1] - (int64_t)p[i]; }
 
-std::int64_t delta_norm(const Perm& p, std::uint32_t i) { return (p[i] < i ? -1 : 1) + (p[i + 1] > i + 1 ? -1 : 1); }
+int64_t delta_norm(const Perm& p, uint32_t i) { return (p[i] < i ? -1 : 1) + (p[i + 1] > i + 1 ? -1 : 1); }
 
-double delta_exp(const Perm& p, std::uint32_t i) {
-  return +exp2(abs((std::int64_t)p[i] - (std::int64_t)(i + 1))) +
-         exp2(abs((std::int64_t)p[i + 1] - (std::int64_t)(i))) - exp2(abs((std::int64_t)p[i] - (std::int64_t)(i))) -
-         exp2(abs((std::int64_t)p[i + 1] - (std::int64_t)(i + 1)));
+double delta_exp(const Perm& p, uint32_t i) {
+  return +exp2(abs((int64_t)p[i] - (int64_t)(i + 1))) +
+         exp2(abs((int64_t)p[i + 1] - (int64_t)(i))) - exp2(abs((int64_t)p[i] - (int64_t)(i))) -
+         exp2(abs((int64_t)p[i + 1] - (int64_t)(i + 1)));
 }
 
-std::uint32_t d(std::uint32_t a, std::uint32_t b) { return a > b ? a - b : b - a; }
+uint32_t d(uint32_t a, uint32_t b) { return a > b ? a - b : b - a; }
 
-std::vector<std::uint32_t> fingerprint(const Perm& p) {
-  std::vector<std::uint32_t> out(p.size());
+std::vector<uint32_t> fingerprint(const Perm& p) {
+  std::vector<uint32_t> out(p.size());
   for (auto i : std::views::indices(p.size()))
     out.rbegin()[d(p[i], i)]++;
   return out;
@@ -302,13 +302,13 @@ std::strong_ordering cmp2(auto&& r, const T& a, const T& b) {
 }
 
 Move reduce_max_dists_simple_fasterer(const Perm& p) {
-  std::map<std::uint32_t, std::int32_t> bestf;
+  std::map<uint32_t, int32_t> bestf;
   Move                                  bestm;
 
-  for (std::uint32_t parity : {0, 1}) {
-    std::map<std::uint32_t, std::int32_t> suffixf;
-    std::uint32_t                         l = parity;
-    for (std::uint32_t r = parity + 1; r < p.size(); r += 2) {
+  for (uint32_t parity : {0, 1}) {
+    std::map<uint32_t, int32_t> suffixf;
+    uint32_t                         l = parity;
+    for (uint32_t r = parity + 1; r < p.size(); r += 2) {
       --suffixf[d(p[r], r)];
       --suffixf[d(p[r - 1], r - 1)];
       ++suffixf[d(p[r - 1], r)];
@@ -338,11 +338,11 @@ Move reduce_max_dists_simple_fasterer(const Perm& p) {
 #endif // PARAM2
 
 #ifndef PARAM3
-#define PARAM3 std::uint32_t
+#define PARAM3 uint32_t
 #endif // PARAM3
 
 Move reduce_max_dists_simple_fast3er(const Perm& p) {
-  constexpr std::uint32_t N = PARAM1;
+  constexpr uint32_t N = PARAM1;
   using T                   = PARAM2;
   using V                   = std::array<T, N>;
   using K                   = PARAM3;
@@ -351,11 +351,11 @@ Move reduce_max_dists_simple_fast3er(const Perm& p) {
 
   assert(std::cmp_less(p.size(), std::numeric_limits<T>::max()));
 
-  for (std::uint32_t parity : {0, 1}) {
+  for (uint32_t parity : {0, 1}) {
     std::map<K, V> suffixf;
-    auto           get = [&](std::uint32_t x) -> T& { return suffixf[x / N].rbegin()[x % N]; };
-    std::uint32_t  l   = parity;
-    for (std::uint32_t r = parity + 1; r < p.size(); r += 2) {
+    auto           get = [&](uint32_t x) -> T& { return suffixf[x / N].rbegin()[x % N]; };
+    uint32_t  l   = parity;
+    for (uint32_t r = parity + 1; r < p.size(); r += 2) {
       --get(d(p[r], r));
       --get(d(p[r - 1], r - 1));
       ++get(d(p[r - 1], r));
@@ -377,28 +377,28 @@ Move reduce_max_dists_simple_fast3er(const Perm& p) {
 }
 
 Move reduce_max_dists_simple_alt(const Perm& p) {
-  constexpr std::uint32_t N = PARAM1;
+  constexpr uint32_t N = PARAM1;
   using T                   = PARAM2;
   using V                   = std::array<T, N>;
   using K                   = PARAM3;
   std::unordered_map<K, V> bestf;
   Move                     bestm;
 
-  std::uint32_t max_dist = 0;
+  uint32_t max_dist = 0;
   for (auto i : std::views::indices(p.size()))
     max_dist = std::max(max_dist, d(i, p[i]));
   ++max_dist;
 
   assert(std::cmp_less(p.size(), std::numeric_limits<T>::max()));
 
-  for (std::uint32_t parity : {0, 1}) {
+  for (uint32_t parity : {0, 1}) {
     std::unordered_map<K, V> suffixf;
-    auto                     get = [&](std::uint32_t x) -> T& {
+    auto                     get = [&](uint32_t x) -> T& {
       x = max_dist - x;
       return suffixf[x / N][x % N];
     };
-    std::uint32_t l = parity;
-    for (std::uint32_t r = parity + 1; r < p.size(); r += 2) {
+    uint32_t l = parity;
+    for (uint32_t r = parity + 1; r < p.size(); r += 2) {
       --get(d(p[r], r));
       --get(d(p[r - 1], r - 1));
       ++get(d(p[r - 1], r));
@@ -420,13 +420,13 @@ Move reduce_max_dists_simple_alt(const Perm& p) {
 }
 
 Move reduce_max_dists_attempt(const Perm& p) {
-  // constexpr std::uint32_t N = 64;
+  // constexpr uint32_t N = 64;
   using T = PARAM2;
   using V = std::vector<T>;
   // using K = PARAM3;
   // std::unordered_map<K, V> bestf;
 
-  std::uint32_t max_dist = 0;
+  uint32_t max_dist = 0;
   for (auto i : std::views::indices(p.size()))
     max_dist = std::max(max_dist, d(i, p[i]));
   ++max_dist;
@@ -437,17 +437,17 @@ Move reduce_max_dists_attempt(const Perm& p) {
 
   assert(std::cmp_less(p.size(), std::numeric_limits<T>::max()));
 
-  for (std::uint32_t parity : {0, 1}) {
+  for (uint32_t parity : {0, 1}) {
     // std::map<K, V> suffixf;
     V suffixf(max_dist + 1);
-    // auto get = [&](std::uint32_t x) -> T& {return suffixf[x/N].rbegin()[x%N];};
-    auto change = [&](std::uint32_t x, T v) {
+    // auto get = [&](uint32_t x) -> T& {return suffixf[x/N].rbegin()[x%N];};
+    auto change = [&](uint32_t x, T v) {
       x = max_dist - x;
       // if (x < N)
       suffixf[x] += v;
     };
-    std::uint32_t l = parity;
-    for (std::uint32_t r = parity + 1; r < p.size(); r += 2) {
+    uint32_t l = parity;
+    for (uint32_t r = parity + 1; r < p.size(); r += 2) {
       change(d(p[r], r), -1);
       change(d(p[r - 1], r - 1), -1);
       change(d(p[r - 1], r), +1);
@@ -469,16 +469,16 @@ Move reduce_max_dists_attempt(const Perm& p) {
 }
 
 Move reduce_max_dists(const Perm& p) {
-  std::uint32_t max_dist = 0;
+  uint32_t max_dist = 0;
   for (auto i : std::views::indices(p.size() - 1))
     max_dist = std::max(max_dist, d(p[i], i));
 
-  constexpr std::uint32_t     N = 30;
-  std::array<std::int32_t, N> best_count{};
+  constexpr uint32_t     N = 30;
+  std::array<int32_t, N> best_count{};
   Move                        best_move;
-  std::uint32_t               best_total{};
+  uint32_t               best_total{};
   for (auto l : std::views::indices(p.size())) {
-    std::array<std::int32_t, N> curr_count{};
+    std::array<int32_t, N> curr_count{};
     for (auto r : std::views::iota(l + 1, p.size()))
       if (l % 2 != r % 2) {
         for (auto i : {0, 1}) {
@@ -526,7 +526,7 @@ Move reduce_max_dists(const Perm& p) {
 std::vector<Move> partition_half(const Perm& p) {}
 
 std::vector<Move> partition_parity(const Perm& p) {
-  std::uint32_t l = 0, r = p.size();
+  uint32_t l = 0, r = p.size();
   while (true) {
     if (l == r) break;
   }
@@ -600,7 +600,7 @@ int main() {
     for (auto ti : std::views::iota(1)) {
       auto p = random_permutation(3000, gen);
       // LOG(norm2(p*Move{0,1})-norm2(p), delta_norm2(p,0));
-      // LOG((std::int64_t)norm2(p*Move{2,3})-(std::int64_t)norm2(p), delta_norm2(p,2));
+      // LOG((int64_t)norm2(p*Move{2,3})-(int64_t)norm2(p), delta_norm2(p,2));
       // LOG(norm2(p*Move{0,3})-norm2(p), delta_norm2(p,0)+delta_norm2(p,2));
       // LOG(ivl::io::Elems{std::span(p.data(), 4)});
       // LOG(ivl::io::Elems{std::span((p*Move{0,3}).data(), 4)});

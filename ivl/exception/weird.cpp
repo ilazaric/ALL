@@ -9,7 +9,7 @@ constexpr size_t sizeof_cxa_refcounted_exception = 0x80;
 constexpr size_t alignof_cxa_refcounted_exception = 0x8;
 
 extern "C" {
-void* __cxxabiv1::__cxa_allocate_exception(std::size_t thrown_size) noexcept {
+void* __cxxabiv1::__cxa_allocate_exception(size_t thrown_size) noexcept {
     size_t alignment = std::max(alignof_cxa_refcounted_exception, 1uz << std::countr_zero(thrown_size));
     size_t front_padding = alignment - sizeof_cxa_refcounted_exception % alignment;
     thrown_size += sizeof_cxa_refcounted_exception;

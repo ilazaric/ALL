@@ -30,24 +30,24 @@ namespace ivl::fs {
 
   struct FileView {
     const std::byte* mapped_region;
-    std::size_t      offset;
-    std::size_t      length;
-    // std::size_t dropped_prefix;
+    size_t      offset;
+    size_t      length;
+    // size_t dropped_prefix;
 
-    static constexpr std::size_t page_size = 4096;
+    static constexpr size_t page_size = 4096;
 
     FileView(null_terminated_string_view path) : FileView(open_read_only(path)) {}
 
-    FileView(null_terminated_string_view path, std::size_t offset) : FileView(open_read_only(path), offset) {}
+    FileView(null_terminated_string_view path, size_t offset) : FileView(open_read_only(path), offset) {}
 
-    FileView(null_terminated_string_view path, std::size_t offset, std::size_t length)
+    FileView(null_terminated_string_view path, size_t offset, size_t length)
         : FileView(open_read_only(path), offset, length) {}
 
     FileView(linux::file_descriptor fd) : FileView(fd, 0) {}
 
-    FileView(linux::file_descriptor fd, std::size_t offset) : FileView(fd, offset, fstat(fd).st_size) {}
+    FileView(linux::file_descriptor fd, size_t offset) : FileView(fd, offset, fstat(fd).st_size) {}
 
-    FileView(linux::file_descriptor fd, std::size_t offset, std::size_t length) {
+    FileView(linux::file_descriptor fd, size_t offset, size_t length) {
       void* mapped_region = length ? mmap(0, length, PROT_READ, MAP_PRIVATE, fd.get(), offset) : nullptr;
       if (mapped_region == MAP_FAILED) {
         perror("mmap");
@@ -85,7 +85,7 @@ namespace ivl::fs {
       if (length && munmap(const_cast<void*>(static_cast<const void*>(mapped_region)), length)) perror("munmap");
     }
 
-    std::size_t size() const {
+    size_t size() const {
       return length; // - dropped_prefix;
     }
 
@@ -103,7 +103,7 @@ namespace ivl::fs {
       return std::string_view(static_cast<const char*>(static_cast<const void*>(mapped_region)), length);
     }
 
-    // void drop_prefix(std::size_t len){
+    // void drop_prefix(size_t len){
     //   dropped_prefix += len;
     //   if (dropped_prefix > len)
     //     throw std::runtime_error("dropped too much");

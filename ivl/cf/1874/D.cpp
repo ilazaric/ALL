@@ -197,7 +197,7 @@ std::array<std::array<double, MAXM + 1>, MAXN + 1> T;
 
 int main() {
   {
-    auto C = [](std::uint32_t a, std::uint32_t b) {
+    auto C = [](uint32_t a, uint32_t b) {
       if (a >= b) return INF;
       return 2.0 * (double)b / (double)(b - a) - 1.0;
     };
@@ -205,7 +205,7 @@ int main() {
     F[0].fill(0.0);
     for (auto n : std::views::iota(1_u32, MAXN + 1)) {
       F[n].fill(INF);
-      std::queue<std::array<std::uint32_t, 4>> Q;
+      std::queue<std::array<uint32_t, 4>> Q;
       Q.push({n, MAXM, 0_u32, MAXM});
 
       while (!Q.empty()) {
@@ -227,7 +227,7 @@ int main() {
     }
   }
 
-  std::uint32_t n{cin}, m{cin};
+  uint32_t n{cin}, m{cin};
   std::cout << std::setprecision(15) << F[n][m] << std::endl;
 
   // while (n){

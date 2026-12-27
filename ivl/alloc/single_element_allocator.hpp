@@ -6,32 +6,32 @@ namespace ivl::alloc {
 
   namespace sea_detail {
 
-    template <typename T, std::uintptr_t Location, std::size_t Size>
+    template <typename T, std::uintptr_t Location, size_t Size>
     union Slot {
       T             t;
-      std::uint32_t nxt;
+      uint32_t nxt;
 
       Slot() {}
-      Slot(std::uint32_t nxt) : nxt(nxt) {}
+      Slot(uint32_t nxt) : nxt(nxt) {}
       ~Slot() {}
     };
 
-    template <typename T, std::uintptr_t Location, std::size_t Size>
+    template <typename T, std::uintptr_t Location, size_t Size>
     ivl::alloc::MmapFixedStorage<Location, Size * sizeof(T)> storage;
 
-    template <typename T, std::uintptr_t Location, std::size_t Size>
-    Slot<T, Location, Size>* get_slot(std::uint32_t idx) {
+    template <typename T, std::uintptr_t Location, size_t Size>
+    Slot<T, Location, Size>* get_slot(uint32_t idx) {
       (void)storage<T, Location, Size>;
-      return reinterpret_cast<Slot<T, Location, Size>*>(Location + (std::size_t)idx * sizeof(T));
+      return reinterpret_cast<Slot<T, Location, Size>*>(Location + (size_t)idx * sizeof(T));
     }
 
-    template <typename T, std::uintptr_t Location, std::size_t Size>
+    template <typename T, std::uintptr_t Location, size_t Size>
     struct Pointer {
-      std::uint32_t idx;
+      uint32_t idx;
 
       Pointer() = default;
       Pointer(std::nullptr_t) : idx(0) {}
-      Pointer(std::uint32_t idx) : idx(idx) {}
+      Pointer(uint32_t idx) : idx(idx) {}
 
       Pointer(const Pointer&) = default;
       Pointer(Pointer&&)      = default;
@@ -53,10 +53,10 @@ namespace ivl::alloc {
 
   // an allocator that only allocates one element at a time, backed by mmap
   // Size includes the null address, so this gives exactly Size-1 actual allocations
-  template <typename T, std::uintptr_t Location, std::size_t Size>
+  template <typename T, std::uintptr_t Location, size_t Size>
     requires(Size <= (1ULL << 32))
   struct SingleElementAllocator {
-    inline static std::size_t last_idx = 1;
+    inline static size_t last_idx = 1;
 
     // zeroth slot is used as a linked list to free nodes
     // this initializes it (and starts lifetime, so no UB)
@@ -74,10 +74,10 @@ namespace ivl::alloc {
 
     using pointer         = sea_detail::Pointer<T, Location, Size>;
     using value_type      = T;
-    using size_type       = std::uint32_t;
-    using difference_type = std::int32_t;
+    using size_type       = uint32_t;
+    using difference_type = int32_t;
 
-    static auto get_slot(std::uint32_t idx) { return sea_detail::get_slot<T, Location, Size>(idx); }
+    static auto get_slot(uint32_t idx) { return sea_detail::get_slot<T, Location, Size>(idx); }
 
     static pointer allocate() {
       (void)initializer;

@@ -73,9 +73,9 @@ namespace v1 {
 } // namespace v1
 
 namespace v2 {
-  std::uint32_t mask = 0xFFFF;
-  std::uint32_t row  = 0;
-  std::uint32_t col  = 0;
+  uint32_t mask = 0xFFFF;
+  uint32_t row  = 0;
+  uint32_t col  = 0;
 
   void next() {
     if (col == 3) col = row++;

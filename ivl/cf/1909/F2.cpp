@@ -17,7 +17,7 @@ using namespace ivl::logger::default_logger;
 
 #include <ivl/number_theory/multimint>
 
-constexpr std::uint32_t Mod = 998'244'353;
+constexpr uint32_t Mod = 998'244'353;
 using Mint                  = ivl::nt::MultiMint<Mod>;
 
 // TODO: this takes 35s to compile
@@ -30,12 +30,12 @@ auto factorials_storage = [] (int x = 1) {
   return out;
 }();
 
-Mint factorials(std::int32_t n) {
+Mint factorials(int32_t n) {
   if (n < 0) return 0;
   return factorials_storage[n];
 }
 
-Mint choose(std::int32_t a, std::int32_t b) {
+Mint choose(int32_t a, int32_t b) {
   if (a < 0) return 0;
   if (b < 0) return 0;
   if (b > a) return 0;
@@ -43,7 +43,7 @@ Mint choose(std::int32_t a, std::int32_t b) {
   return factorials(a) / factorials(b) / factorials(a - b);
 }
 
-Mint magic(std::int32_t full, std::int32_t banned, std::int32_t count) {
+Mint magic(int32_t full, int32_t banned, int32_t count) {
   // LOG(full, banned, count);
   if (count == 0) return 1;
 
@@ -374,13 +374,13 @@ Mint magic(std::int32_t full, std::int32_t banned, std::int32_t count) {
 
 int main() {
   // for (auto c : std::views::indices(20))
-  //   LOG(c, (std::uint32_t)magic(5, 2, c));
+  //   LOG(c, (uint32_t)magic(5, 2, c));
   // exit(0);
 
   for (auto ti : std::views::indices((int)cin)) {
-    std::vector<std::int32_t> a{cin};
+    std::vector<int32_t> a{cin};
     // if (ti != 3) continue;
-    std::uint32_t n = a.size();
+    uint32_t n = a.size();
     a.insert(a.begin(), 0);
 
     if (a.back() == -1) a.back() = n;
@@ -391,7 +391,7 @@ int main() {
     }
 
     Mint          out      = 1;
-    std::uint32_t last_pos = 0;
+    uint32_t last_pos = 0;
 
     for (auto pos : std::views::iota(1_u32, n + 1))
       if (a[pos] != -1) {
@@ -400,9 +400,9 @@ int main() {
           break;
         }
 
-        std::uint32_t full   = pos - a[last_pos];
-        std::uint32_t banned = last_pos - a[last_pos];
-        std::uint32_t count  = a[pos] - a[last_pos];
+        uint32_t full   = pos - a[last_pos];
+        uint32_t banned = last_pos - a[last_pos];
+        uint32_t count  = a[pos] - a[last_pos];
         out *= magic(full, banned, count);
         last_pos = pos;
       }

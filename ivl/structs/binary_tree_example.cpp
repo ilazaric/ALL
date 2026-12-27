@@ -62,12 +62,12 @@ struct IdiotSplay : ivl::trees::SkeletonTree<V> {
     return ret;
   }
 
-  static std::size_t depth(const ivl::trees::SkeletonTree<V>& tree) {
+  static size_t depth(const ivl::trees::SkeletonTree<V>& tree) {
     if (tree.empty()) return 0;
     return 1 + std::max(depth(tree.child(ivl::trees::Child::Left)), depth(tree.child(ivl::trees::Child::Right)));
   }
 
-  std::size_t depth() const { return depth(*this); }
+  size_t depth() const { return depth(*this); }
 
   bool test(this IdiotSplay& self) { return true; }
 };

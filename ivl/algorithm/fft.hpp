@@ -9,7 +9,7 @@ namespace ivl::algos {
   // `e` should be `len`-th root of unity
   // `len` should be a power of 2
   template <typename T>
-  void fft(const T* in, T* out, std::size_t len, T e) {
+  void fft(const T* in, T* out, size_t len, T e) {
     using namespace ::ivl::literals::ints_exact;
     SCOPE_TIMER;
 

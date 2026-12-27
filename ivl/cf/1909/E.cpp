@@ -16,10 +16,10 @@ using ivl::io::conversion::cin;
 using namespace ivl::logger::default_logger;
 
 int main() {
-  std::vector<std::vector<std::uint32_t>> valid_masks(20);
+  std::vector<std::vector<uint32_t>> valid_masks(20);
   for (auto n : std::views::indices(valid_masks.size()))
     for (auto mask : std::views::iota(1_u32, 1_u32 << n)) {
-      std::vector<std::uint32_t> divs(n + 1);
+      std::vector<uint32_t> divs(n + 1);
       for (auto i : std::views::iota(1_u32, n + 1))
         if (mask & (1_u32 << (i - 1)))
           for (auto j = i; j <= n; j += i)
@@ -29,8 +29,8 @@ int main() {
     }
 
   for (auto ti : std::views::indices((int)cin)) {
-    std::uint32_t                                        n{cin};
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> edges{cin};
+    uint32_t                                        n{cin};
+    std::vector<std::pair<uint32_t, uint32_t>> edges{cin};
 
     if (n >= valid_masks.size()) {
       std::cout << n << std::endl;

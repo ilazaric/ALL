@@ -9,8 +9,8 @@
 
 namespace ivl::pollpushpop {
 
-  using MaskType               = std::uint64_t;
-  using IndexType              = std::uint32_t;
+  using MaskType               = uint64_t;
+  using IndexType              = uint32_t;
   constexpr MaskType full_mask = ~(MaskType{});
   constexpr MaskType single(IndexType idx) { return MaskType{1} << idx; }
 
@@ -35,7 +35,7 @@ namespace ivl::pollpushpop {
   auto bounded(IndexType count) { return Constant{(single(0) << count) - 1}; }
 
   struct TotalLimit {
-    std::uint32_t count;
+    uint32_t count;
     MaskType      poll() const { return count ? full_mask : 0; }
     void          push(IndexType) { --count; }
     void          pop(IndexType) { ++count; }
@@ -43,7 +43,7 @@ namespace ivl::pollpushpop {
 
   struct CountLimit {
     IndexType     index;
-    std::uint32_t count;
+    uint32_t count;
     MaskType      poll() const { return count ? full_mask : full_mask ^ single(index); }
     void          push(IndexType idx) {
       if (idx == index) --count;
@@ -57,7 +57,7 @@ namespace ivl::pollpushpop {
   // a lot of unnecessary ifs get run :/
   // [[likely/unlikely]] could help
   struct SymmetryReducer {
-    std::vector<std::uint32_t> counts;
+    std::vector<uint32_t> counts;
 
     MaskType poll() const { return single(counts.size() + 1) - 1; }
 

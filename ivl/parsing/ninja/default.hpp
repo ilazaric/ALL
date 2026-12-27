@@ -334,7 +334,7 @@ struct parser : basic_parser {
     auto join = [](const std::vector<std::string>& vec) -> std::string {
       if (vec.empty()) return "";
       auto ret = vec[0];
-      for (std::size_t i = 1; i < vec.size(); ++i) ret += " " + vec[i];
+      for (size_t i = 1; i < vec.size(); ++i) ret += " " + vec[i];
       return ret;
     };
     local_vars["out"] = join(ret.outputs);

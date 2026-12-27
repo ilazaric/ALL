@@ -46,10 +46,10 @@
 
 namespace ivl::logger {
 
-  consteval std::size_t find_comma(std::string_view names) {
-    std::size_t openparencount = 0;
+  consteval size_t find_comma(std::string_view names) {
+    size_t openparencount = 0;
     char        instr          = 0;
-    for (std::size_t idx = 0; idx < names.size(); ++idx) {
+    for (size_t idx = 0; idx < names.size(); ++idx) {
       if (!instr) {
         if (names[idx] == ',' && openparencount == 0) return idx;
         if (names[idx] == '(' || names[idx] == '[' || names[idx] == '{') ++openparencount;
@@ -77,7 +77,7 @@ namespace ivl::logger {
     while (allnames.starts_with(' ')) allnames = allnames.substr(1);
     if (allnames.empty()) return;
     while (true) {
-      std::size_t      commaloc = find_comma(allnames);
+      size_t      commaloc = find_comma(allnames);
       std::string_view name     = allnames.substr(0, commaloc);
       if (name.starts_with(' ')) name = name.substr(1);
       callback(name);
@@ -86,9 +86,9 @@ namespace ivl::logger {
     }
   }
 
-  consteval std::size_t count_names(std::string_view allnames) {
+  consteval size_t count_names(std::string_view allnames) {
     struct {
-      std::size_t    count = 0;
+      size_t    count = 0;
       consteval void operator()(std::string_view) { ++count; }
     } callback;
     callback_names(allnames, callback);
@@ -96,10 +96,10 @@ namespace ivl::logger {
   }
 
   // constexpr has become pretty powerful, love to see it
-  template <std::size_t N>
+  template <size_t N>
   consteval auto generate_names(std::string_view allnames) {
     struct {
-      std::size_t                     index = 0;
+      size_t                     index = 0;
       std::array<std::string_view, N> names;
       consteval void                  operator()(std::string_view name) { names[index++] = name; }
     } callback;
@@ -107,8 +107,8 @@ namespace ivl::logger {
     return callback.names;
   }
 
-  consteval std::size_t length(const char* ptr) {
-    std::size_t len = 0;
+  consteval size_t length(const char* ptr) {
+    size_t len = 0;
     while (ptr[len])
       ++len;
     return len;
@@ -117,7 +117,7 @@ namespace ivl::logger {
   template <util::fixed_string T>
   struct name_storage {
     inline static constexpr std::string_view allnames{(const char*)T, length((const char*)T)};
-    inline static constexpr std::size_t      namecount{count_names(allnames)};
+    inline static constexpr size_t      namecount{count_names(allnames)};
     inline static constexpr auto             names{generate_names<namecount>(allnames)};
   };
 
@@ -149,9 +149,9 @@ namespace ivl::logger {
       [[maybe_unused]] static decltype(auto) print(Args&&... args) {
         static_assert(NS::namecount == sizeof...(Args));
         std::cerr << "[LOG] " << CSL::file_name << ":" << CSL::function_name << "(" << CSL::line << "):";
-        std::size_t index = 0;
+        size_t index = 0;
         ( // should be easy to inline
-          [](std::size_t& index, const Args& arg) {
+          [](size_t& index, const Args& arg) {
             std::cerr << " " << NS::names[index++] << "=" << (arg);
           }(index, args),
           ...

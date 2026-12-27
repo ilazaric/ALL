@@ -24,7 +24,7 @@ consteval std::meta::info member_function_spec(
   std::string_view name,       //
   std::meta::info lambda_type, //
   std::meta::info parent_type, //
-  std::size_t index
+  size_t index
 ) {
   auto callable_type = substitute((^^callable), {lambda_type, parent_type, std::meta::reflect_constant(index)});
   return data_member_spec(callable_type, {.name = name, .no_unique_address = true});

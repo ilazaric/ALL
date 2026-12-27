@@ -16,7 +16,7 @@ namespace ivl::main_synthesis {
 // TODO: maybe move to ivl/utility
 template<typename... Ts>
 struct default_initialized {
-  template<std::size_t I>
+  template<size_t I>
   auto get() const {
     return Ts... [I] {};
   }
@@ -25,9 +25,9 @@ struct default_initialized {
 
 template<typename... Ts>
 struct std::tuple_size<ivl::main_synthesis::default_initialized<Ts...>>
-    : std::integral_constant<std::size_t, sizeof...(Ts)> {};
+    : std::integral_constant<size_t, sizeof...(Ts)> {};
 
-template<std::size_t I, typename... Ts>
+template<size_t I, typename... Ts>
 struct std::tuple_element<I, ivl::main_synthesis::default_initialized<Ts...>> {
   using type = Ts...[I];
 };

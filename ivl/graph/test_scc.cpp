@@ -8,7 +8,7 @@
 
 std::mt19937 gen(101);
 
-void dfs(std::uint32_t node, const ivl::graph::directed_graph& G, std::vector<bool>& reach) {
+void dfs(uint32_t node, const ivl::graph::directed_graph& G, std::vector<bool>& reach) {
   if (reach[node]) return;
 
   reach[node] = true;
@@ -17,10 +17,10 @@ void dfs(std::uint32_t node, const ivl::graph::directed_graph& G, std::vector<bo
 }
 
 void run_test() {
-  constexpr std::uint32_t                      node_count = 3000;
-  constexpr std::uint32_t                      edge_count = 10000;
+  constexpr uint32_t                      node_count = 3000;
+  constexpr uint32_t                      edge_count = 10000;
   ivl::graph::directed_graph                   G(node_count);
-  std::uniform_int_distribution<std::uint32_t> dist(0_u32, node_count - 1);
+  std::uniform_int_distribution<uint32_t> dist(0_u32, node_count - 1);
   for (auto ti : std::views::indices(edge_count)) {
     auto a = dist(gen);
     auto b = dist(gen);

@@ -50,10 +50,10 @@ double newton_coef(std::span<const point> points) {
   auto g = gradient2(points);
   auto g2 = diff2(points);
   double up = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
+  for (size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
   double down = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < points.size(); ++j)
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < points.size(); ++j)
       for (int k = 0; k < 3; ++k)
         for (int l = 0; l < 3; ++l) down += g2[i * points.size() + j][k][l] * g[i][k] * g[j][l];
   double coef = -up / down;
@@ -64,10 +64,10 @@ std::pair<double, double> newton_coef2(std::span<const point> points) {
   auto g = gradient2(points);
   auto g2 = diff2(points);
   double up = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
+  for (size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
   double down = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < points.size(); ++j)
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < points.size(); ++j)
       for (int k = 0; k < 3; ++k)
         for (int l = 0; l < 3; ++l) down += g2[i * points.size() + j][k][l] * g[i][k] * g[j][l];
   return {up, down};
@@ -77,18 +77,18 @@ bool try_newton_fixup(std::span<point> points, double& ev) {
   auto g = gradient2(points);
   auto g2 = diff2(points);
   double up = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
+  for (size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
   double down = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < points.size(); ++j)
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < points.size(); ++j)
       for (int k = 0; k < 3; ++k)
         for (int l = 0; l < 3; ++l) down += g2[i * points.size() + j][k][l] * g[i][k] * g[j][l];
   double coef = -up / down;
   std::vector nxt(std::from_range, points);
-  for (std::size_t i = 0; i < points.size(); ++i) nxt[i] += coef * g[i];
+  for (size_t i = 0; i < points.size(); ++i) nxt[i] += coef * g[i];
   auto nxt_ev = evaluate(nxt);
   // if (nxt_ev > ev - 1e-5) return false;
-  for (std::size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
+  for (size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
   ev = nxt_ev;
   normalize(points);
   return true;
@@ -101,7 +101,7 @@ std::vector<point> fixup(std::span<const point> points, double* last = nullptr) 
   }
   std::vector<point> copy(points.size());
   auto mix = [&](double r) -> std::span<const point> {
-    for (std::size_t i = 0; i < points.size(); ++i) copy[i] = points[i] - r * g[i];
+    for (size_t i = 0; i < points.size(); ++i) copy[i] = points[i] - r * g[i];
     normalize(copy);
     return copy;
   };
@@ -132,7 +132,7 @@ bool try_gradient_fixup(std::span<point> points, double& ev, double* last = null
   auto nxt = fixup(points, last);
   auto nxt_ev = evaluate(nxt);
   if (nxt_ev > ev - 1e-5) return false;
-  for (std::size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
+  for (size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
   ev = nxt_ev;
   normalize(points);
   return true;
@@ -152,7 +152,7 @@ struct sphere_render {
   int iteration = 0;
   std::vector<point> g;
 
-  explicit sphere_render(std::size_t point_count) : points(point_count) {
+  explicit sphere_render(size_t point_count) : points(point_count) {
     for (auto& p : points) p = random_point();
     normalize(points);
     ev = evaluate(points);
@@ -172,7 +172,7 @@ struct sphere_render {
     // draw_arc(point2vec(points[0]), point2vec(points[1]), BLUE);
     if (!IsKeyDown(KEY_P)) {
       // auto g = gradient2(points);
-      for (std::size_t i = 0; i < points.size(); ++i) {
+      for (size_t i = 0; i < points.size(); ++i) {
         draw_arrow(point2vec(points[i]), point2vec(g[i]), BLUE);
       }
     }
@@ -188,7 +188,7 @@ struct sphere_render {
     EndTextureMode();
   }
 
-  void iterate(std::size_t num) {
+  void iterate(size_t num) {
     while (num--) {
       ++iteration;
       try_newton_fixup(points, ev);
@@ -320,7 +320,7 @@ void draw_texture(Texture2D texture, Vector2 position) {
   DrawTextureRec(texture, Rectangle{0.0f, 0.0f, (float)texture.width, -(float)texture.height}, position, WHITE);
 }
 
-int ivl_main(std::size_t point_count) {
+int ivl_main(size_t point_count) {
   const int screenWidth = 1000;
   const int screenHeight = 1000;
   // SetConfigFlags(FLAG_WINDOW_HIGHDPI);
@@ -329,7 +329,7 @@ int ivl_main(std::size_t point_count) {
   plot_render pr{
     [&](double x) {
       auto pts = sr.points;
-      for (std::size_t i = 0; i < pts.size(); ++i) pts[i] -= sr.g[i] * x;
+      for (size_t i = 0; i < pts.size(); ++i) pts[i] -= sr.g[i] * x;
       return evaluate(pts);
     },
     sr.points

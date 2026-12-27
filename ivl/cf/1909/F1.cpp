@@ -18,13 +18,13 @@ using namespace ivl::logger::default_logger;
 
 #include <ivl/number_theory/multimint>
 
-constexpr std::uint32_t Mod = 998'244'353;
+constexpr uint32_t Mod = 998'244'353;
 using Mint                  = ivl::nt::MultiMint<Mod>;
 
 int main() {
   for (auto ti : std::views::indices((int)cin)) {
-    std::vector<std::uint32_t> a{cin};
-    std::uint32_t              n = a.size();
+    std::vector<uint32_t> a{cin};
+    uint32_t              n = a.size();
     a.insert(a.begin(), 0);
 
     if (a.back() != n) goto label_zero;

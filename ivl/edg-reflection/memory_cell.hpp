@@ -23,13 +23,13 @@ namespace ivl::refl {
   struct MemoryCell {
   private:
     using Inc = Incrementer<>;
-    template <std::size_t>
+    template <size_t>
     struct Map;
     template <std::meta::info>
     struct Data {};
 
     static consteval std::meta::info map() {
-      std::size_t idx  = Inc::get();
+      size_t idx  = Inc::get();
       auto        idxi = std::meta::reflect_value(idx);
       return std::meta::substitute(
         ^Map, {

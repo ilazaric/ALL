@@ -18,7 +18,7 @@
 namespace ivl::alloc {
 
   // pretty sure this should only be used with static storage duration
-  template <std::uintptr_t Location, std::size_t Size = (1ULL << 32)>
+  template <std::uintptr_t Location, size_t Size = (1ULL << 32)>
   struct MmapFixedStorage {
     MmapFixedStorage() {
       fprintf(stderr, "IVL: MMAPING...\n");
@@ -49,7 +49,7 @@ namespace ivl::alloc {
       auto handle = CreateFileMappingA(
         INVALID_HANDLE_VALUE, nullptr,
         PAGE_READWRITE | SEC_COMMIT, // | SEC_LARGE_PAGES | SEC_COMMIT,
-        (std::uint32_t)(Size >> 32), (std::uint32_t)Size, nullptr
+        (uint32_t)(Size >> 32), (uint32_t)Size, nullptr
       );
       assert(handle);
       auto ret = MapViewOfFileEx(
@@ -63,7 +63,7 @@ namespace ivl::alloc {
     }
 
     constexpr char*       data() { return reinterpret_cast<char*>(Location); }
-    constexpr std::size_t size() { return Size; }
+    constexpr size_t size() { return Size; }
 
     // TODO: dropped this for now, think about readding
     // // this is probably unnecessary, if static storage duration this

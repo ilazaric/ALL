@@ -8,12 +8,12 @@
 namespace ivl::build_system {
 struct throttled_task_config {
   task_config config;
-  std::map<std::string, std::size_t> resources;
+  std::map<std::string, size_t> resources;
 };
 
 struct throttled_task_executor {
   task_executor underlying;
-  std::map<std::string, std::size_t> resources;
+  std::map<std::string, size_t> resources;
   std::queue<throttled_task_config> remaining;
 
   void launch_task(const task_config& task, const task_limits& limits = {}) {

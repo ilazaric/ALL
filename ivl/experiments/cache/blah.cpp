@@ -12,7 +12,7 @@ consteval {
     (^^my_string_view),
     {
       data_member_spec((^^const char*), {.name = "ptr"}),
-      data_member_spec((^^std::size_t), {.name = "len"}),
+      data_member_spec((^^size_t), {.name = "len"}),
     },
     {
       {"size", [](auto&& self) { return self.len; }},

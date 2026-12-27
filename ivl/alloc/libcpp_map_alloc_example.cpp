@@ -25,7 +25,7 @@ struct LogPtr {
 template <typename T>
 struct LogAlloc {
   using pointer         = LogPtr<T>;
-  using size_type       = std::size_t;
+  using size_type       = size_t;
   using value_type      = T;
   using difference_type = std::ptrdiff_t;
   pointer allocate(size_type n) { throw; }

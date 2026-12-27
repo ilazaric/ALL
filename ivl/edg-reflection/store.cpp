@@ -10,7 +10,7 @@ template <typename = decltype([] {})>
 struct TypeList {
 private:
   using Inc = ivl::refl::Incrementer<>;
-  template <std::size_t>
+  template <size_t>
   struct Map;
 
 public:
@@ -30,9 +30,9 @@ public:
     return true;
   }
 
-  static consteval std::size_t length() { return Inc::get(); }
+  static consteval size_t length() { return Inc::get(); }
 
-  static consteval std::meta::info get(std::size_t idx) {
+  static consteval std::meta::info get(size_t idx) {
     assert(idx < length());
     auto slot = substitute(
       ^Map, {
@@ -44,7 +44,7 @@ public:
 
   static consteval void foreach (auto&& callable) {
     auto cnt = Inc::get();
-    for (std::size_t idx = 0; idx < cnt; ++idx) {
+    for (size_t idx = 0; idx < cnt; ++idx) {
       auto slot = substitute(
         ^Map, {
                 std::meta::reflect_value(idx)
@@ -54,10 +54,10 @@ public:
     }
   }
 
-  static consteval std::size_t find(std::meta::info i) {
+  static consteval size_t find(std::meta::info i) {
     bool        found = false;
-    std::size_t res   = 0;
-    std::size_t idx   = 0;
+    size_t res   = 0;
+    size_t idx   = 0;
     foreach ([&](std::meta::info ci) {
       if (i == ci) {
         found = true;
@@ -73,7 +73,7 @@ public:
 };
 
 struct InvokeState;
-void invoke_it(InvokeState&, std::size_t, void*, void*);
+void invoke_it(InvokeState&, size_t, void*, void*);
 struct Callable {
   void*        underlying;
   InvokeState* invoke_state;
@@ -104,7 +104,7 @@ Callable::Callable(T&& underlying)
     : underlying(new std::remove_cvref_t<T>(std::forward<T>(underlying))),
       invoke_state(create_invoke_state<std::remove_cvref_t<T>>()) {}
 
-template <std::size_t Idx, typename Fn>
+template <size_t Idx, typename Fn>
 void fill_vec(std::vector<void (*)(void*, void*)>& vec) {
   if constexpr (Idx != 0) {
     vec.push_back([](void* a, void* b) {
@@ -118,7 +118,7 @@ struct InvokeState {
   std::vector<void (*)(void*, void*)> invokers;
 };
 
-void invoke_it(InvokeState& is, std::size_t idx, void* a, void* b) {
+void invoke_it(InvokeState& is, size_t idx, void* a, void* b) {
   assert(idx < is.invokers.size());
   is.invokers[idx](a, b);
 }

@@ -17,7 +17,7 @@
 struct [[=ivl::cmdline_parsing::class_basic]]
 args {
   std::filesystem::path file;
-  // std::size_t depth;
+  // size_t depth;
   std::filesystem::path output;
 };
 
@@ -147,7 +147,7 @@ int ivl_main(const args& args) {
     std::string_view nodename = node.attribute("ivl_nodename").value();
     LOG(sectiontitle, nodename);
     contract_assert(nodename.size());
-    std::map<std::string, std::size_t> nodes;
+    std::map<std::string, size_t> nodes;
     xml::recurse(node, [&](pugi::xml_node node) {
       std::string_view name = node.name();
       contract_assert(name != "ivl_sectiontitle");
@@ -192,15 +192,15 @@ int ivl_main(const args& args) {
         });
       };
       html::create_node("td", [&] {
-        for (std::size_t i = 0; i < nodes.size() / 3; ++i)
+        for (size_t i = 0; i < nodes.size() / 3; ++i)
           pba(std::string("/reference/gcc/") + nodes[i].first, nodes[i].second);
       });
       html::create_node("td", [&] {
-        for (std::size_t i = nodes.size() / 3; i < nodes.size() * 2 / 3; ++i)
+        for (size_t i = nodes.size() / 3; i < nodes.size() * 2 / 3; ++i)
           pba(std::string("/reference/gcc/") + nodes[i].first, nodes[i].second);
       });
       html::create_node("td", [&] {
-        for (std::size_t i = nodes.size() * 2 / 3; i < nodes.size(); ++i)
+        for (size_t i = nodes.size() * 2 / 3; i < nodes.size(); ++i)
           pba(std::string("/reference/gcc/") + nodes[i].first, nodes[i].second);
         // pba("/reference/gcc/Contributors", "Contributors");
       });

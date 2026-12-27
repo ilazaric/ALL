@@ -41,7 +41,7 @@
 
 struct rnd_gen {
   std::mt19937 gen;
-  explicit rnd_gen(std::size_t seed) : gen(seed) {}
+  explicit rnd_gen(size_t seed) : gen(seed) {}
   double get(double lo, double hi) {
     contract_assert(lo < hi);
     return std::uniform_real_distribution<>(lo, hi)(gen);

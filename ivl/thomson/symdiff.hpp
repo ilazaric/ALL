@@ -29,7 +29,7 @@ struct id {
   mdarray operator()(const mdarray& arg) const { return arg; }
   auto diff() const {
     constant ret{.is = e, .c{shape_t::linear_operator(e, e)}};
-    for (std::size_t i = 0; i < e.size(); ++i) ret.c.data[i * e.size() + i] = 1;
+    for (size_t i = 0; i < e.size(); ++i) ret.c.data[i * e.size() + i] = 1;
     return ret;
   }
 };
@@ -45,7 +45,7 @@ struct scale {
   }
   auto diff() const {
     constant ret{.is = e, .c{shape_t::linear_operator(e, e)}};
-    for (std::size_t i = 0; i < e.size(); ++i) ret.c.data[i * e.size() + i] = c;
+    for (size_t i = 0; i < e.size(); ++i) ret.c.data[i * e.size() + i] = c;
     return ret;
   }
 };
@@ -57,7 +57,7 @@ struct norm2 {
   shape_t output_shape() const { return shape_t::field(); }
   mdarray operator()(const mdarray& arg) const {
     mdarray ret(shape_t::field());
-    for (std::size_t i = 0; i < 3; ++i) {
+    for (size_t i = 0; i < 3; ++i) {
       double v = arg.data[i];
       ret.data[0] += v * v;
     }
@@ -75,7 +75,7 @@ struct tenadd {
   mdarray operator()(const mdarray& arg) const {
     auto ar = a(arg);
     auto br = b(arg);
-    for (std::size_t i = 0; i < ar.size(); ++i) ar.data[i] += br.data[i];
+    for (size_t i = 0; i < ar.size(); ++i) ar.data[i] += br.data[i];
     return ar;
   }
   auto diff() const { return tenadd{a.diff(), b.diff()}; }

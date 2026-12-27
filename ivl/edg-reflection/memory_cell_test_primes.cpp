@@ -8,21 +8,21 @@ private:
   using Cell = MemoryCell<>;
 
   static consteval bool initialize() {
-    Cell::store(std::meta::reflect_value((std::size_t)2));
+    Cell::store(std::meta::reflect_value((size_t)2));
     return true;
   }
 
   static_assert(initialize());
 
-  static consteval bool is_prime(std::size_t n) {
-    for (std::size_t d = 2; d * d <= n; ++d)
+  static consteval bool is_prime(size_t n) {
+    for (size_t d = 2; d * d <= n; ++d)
       if (n % d == 0) return false;
     return true;
   }
 
 public:
-  static consteval std::size_t next() {
-    std::size_t curr = std::meta::extract<std::size_t>(Cell::load());
+  static consteval size_t next() {
+    size_t curr = std::meta::extract<size_t>(Cell::load());
     while (not is_prime(curr))
       ++curr;
     Cell::store(std::meta::reflect_value(curr + 1));

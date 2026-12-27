@@ -18,21 +18,21 @@ private:
   // used for template param storage
   template <typename...>
   struct Types {};
-  template <std::size_t>
+  template <size_t>
   struct Index {};
 
   // used for stateful TMP
-  template <std::size_t>
+  template <size_t>
   struct IndexToTypes;
   template <typename...>
   struct TypesToIndex;
 
 public:
-  static constexpr std::size_t NOT_FOUND = std::size_t(-1);
+  static constexpr size_t NOT_FOUND = size_t(-1);
 
-  static consteval std::size_t length() { return Inc::get(); }
+  static consteval size_t length() { return Inc::get(); }
 
-  static consteval std::vector<std::meta::info> get(std::size_t idx) {
+  static consteval std::vector<std::meta::info> get(size_t idx) {
     assert(idx < length());
     auto slot = substitute(
       ^IndexToTypes, {
@@ -42,10 +42,10 @@ public:
     return template_arguments_of(type_of(nonstatic_data_members_of(slot)[0]));
   }
 
-  static consteval std::size_t find(std::vector<std::meta::info> is) {
+  static consteval size_t find(std::vector<std::meta::info> is) {
     auto slot = substitute(^TypesToIndex, is);
     if (is_incomplete_type(slot)) return NOT_FOUND;
-    return extract<std::size_t>(template_arguments_of(type_of(nonstatic_data_members_of(slot)[0]))[0]);
+    return extract<size_t>(template_arguments_of(type_of(nonstatic_data_members_of(slot)[0]))[0]);
   }
 
   static consteval void push(std::vector<std::meta::info> is) {
@@ -191,7 +191,7 @@ consteval std::vector<std::meta::info> prepend(std::meta::info i, std::vector<st
   return is;
 }
 
-template <std::size_t Idx, typename Fn>
+template <size_t Idx, typename Fn>
 void fill_vec(std::vector<void*>& vec) {
   if constexpr (Idx != 0) {
     fill_vec<Idx - 1, Fn>(vec);

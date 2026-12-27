@@ -50,7 +50,7 @@ std::vector<std::pair<std::string, std::string>> attrs(pugi::xml_node node) {
          std::ranges::to<std::vector>();
 }
 
-std::size_t name_count(pugi::xml_node node) {
+size_t name_count(pugi::xml_node node) {
   std::set<std::string_view> names;
   recurse(node, [&](pugi::xml_node node) {
     names.insert(std::string_view(node.name()));

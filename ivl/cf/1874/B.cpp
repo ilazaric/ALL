@@ -16,23 +16,23 @@ using namespace ivl::logger::default_logger;
 int main() {
   std::ios_base::sync_with_stdio(false);
 
-  for (auto ti : std::views::indices(std::uint32_t{cin})) {
-    std::uint32_t a{cin}, b{cin}, c{cin}, d{cin}, m{cin};
+  for (auto ti : std::views::indices(uint32_t{cin})) {
+    uint32_t a{cin}, b{cin}, c{cin}, d{cin}, m{cin};
 
     {
       bool                         early_fail = false;
-      std::array<std::uint32_t, 8> values;
-      constexpr std::uint32_t      dead_value = -1;
+      std::array<uint32_t, 8> values;
+      constexpr uint32_t      dead_value = -1;
       values.fill(dead_value);
-      std::vector<std::uint32_t> interesting_bit_indices;
-      for (std::uint32_t idx = 0; idx < 31; ++idx) {
+      std::vector<uint32_t> interesting_bit_indices;
+      for (uint32_t idx = 0; idx < 31; ++idx) {
         bool          abit  = ((a >> idx) & 1);
         bool          bbit  = ((b >> idx) & 1);
         bool          cbit  = ((c >> idx) & 1);
         bool          dbit  = ((d >> idx) & 1);
         bool          mbit  = ((m >> idx) & 1);
-        std::uint32_t code  = 4 * abit + 2 * bbit + mbit;
-        std::uint32_t value = 2 * cbit + dbit;
+        uint32_t code  = 4 * abit + 2 * bbit + mbit;
+        uint32_t value = 2 * cbit + dbit;
         if (values[code] == dead_value) {
           values[code] = value;
           interesting_bit_indices.push_back(idx);
@@ -45,8 +45,8 @@ int main() {
         continue;
       }
 
-      auto compress = [=](std::uint32_t arg) {
-        std::uint32_t out = 0;
+      auto compress = [=](uint32_t arg) {
+        uint32_t out = 0;
         for (auto idx : interesting_bit_indices)
           out = out * 2 + ((arg >> idx) & 1);
         return out;
@@ -60,15 +60,15 @@ int main() {
       // a,b,c,d,m now 8-bit
     }
 
-    auto could_reach_1 = [=](std::uint32_t x, std::uint32_t y) {
+    auto could_reach_1 = [=](uint32_t x, uint32_t y) {
       auto alpha = x | y | m;
       auto beta  = c | d;
       return (alpha & beta) == beta;
     };
 
-    auto could_reach_2 = [=](std::uint32_t x, std::uint32_t y) {
-      std::array<std::uint32_t, 8> values;
-      constexpr std::uint32_t      dead_value = -1;
+    auto could_reach_2 = [=](uint32_t x, uint32_t y) {
+      std::array<uint32_t, 8> values;
+      constexpr uint32_t      dead_value = -1;
       values.fill(dead_value);
       for (auto idx : std::views::indices(8_u32)) {
         bool          xbit  = ((x >> idx) & 1);
@@ -76,25 +76,25 @@ int main() {
         bool          cbit  = ((c >> idx) & 1);
         bool          dbit  = ((d >> idx) & 1);
         bool          mbit  = ((m >> idx) & 1);
-        std::uint32_t code  = 4 * xbit + 2 * ybit + mbit;
-        std::uint32_t value = 2 * cbit + dbit;
+        uint32_t code  = 4 * xbit + 2 * ybit + mbit;
+        uint32_t value = 2 * cbit + dbit;
         if (values[code] == dead_value) values[code] = value;
         if (values[code] != value) return false;
       }
       return true;
     };
 
-    auto could_reach = [=](std::uint32_t x, std::uint32_t y) {
+    auto could_reach = [=](uint32_t x, uint32_t y) {
       return true && could_reach_1(x, y) && could_reach_2(x, y);
     };
 
     std::bitset<(1_u32 << 16)>                          seen;
-    std::queue<std::pair<std::uint32_t, std::uint32_t>> Q1;
-    std::queue<std::pair<std::uint32_t, std::uint32_t>> Q2;
-    std::uint32_t                                       curr_dist    = -1;
+    std::queue<std::pair<uint32_t, uint32_t>> Q1;
+    std::queue<std::pair<uint32_t, uint32_t>> Q2;
+    uint32_t                                       curr_dist    = -1;
     bool                                                found_target = false;
 
-    auto add = [&](std::uint32_t x, std::uint32_t y) {
+    auto add = [&](uint32_t x, uint32_t y) {
       if (!could_reach(x, y)) return;
       if (seen[(x << 8) | y]) return;
       seen[(x << 8) | y] = true;

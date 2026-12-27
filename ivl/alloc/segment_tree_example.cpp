@@ -47,13 +47,13 @@ int main() {
   //   std::cin >> kind;
   //   switch (kind){
   //   case 't':
-  //     std::uint32_t len;
+  //     uint32_t len;
   //     std::cin >> len;
   //     LOG(len);
   //     LOG(len, tree.take(len));
   //     break;
   //   case 'g':
-  //     std::uint32_t loc;
+  //     uint32_t loc;
   //     std::cin >> len >> loc;
   //     LOG(len, loc);
   //     tree.give(len, loc);

@@ -132,15 +132,15 @@ using namespace ivl::literals::ints_exact;
 #include <ivl/number_theory/multimint>
 #include <ivl/number_theory/util>
 
-constexpr std::array<std::uint32_t, 3> Primes{
+constexpr std::array<uint32_t, 3> Primes{
   1000112129, 1000210433, 1000308737,
   // 1000800257
 };
 
-constexpr std::uint32_t NttLen = 1 << 15;
+constexpr uint32_t NttLen = 1 << 15;
 
-constexpr std::array<std::uint32_t, Primes.size()> Generators = [] {
-  std::array<std::uint32_t, Primes.size()> out{};
+constexpr std::array<uint32_t, Primes.size()> Generators = [] {
+  std::array<uint32_t, Primes.size()> out{};
   for (auto idx : std::views::indices(Primes.size())) {
     if (Primes[idx] % NttLen != 1) throw "whoops";
 
@@ -160,23 +160,23 @@ constexpr std::array<std::uint32_t, Primes.size()> Generators = [] {
   return out;
 }();
 
-std::array<std::uint32_t, Primes.size()> GenInverses = [] {
-  std::array<std::uint32_t, Primes.size()> out;
+std::array<uint32_t, Primes.size()> GenInverses = [] {
+  std::array<uint32_t, Primes.size()> out;
   for (auto idx : std::views::indices(Primes.size())) {
     auto          e = Primes[idx] - 2;
-    std::uint64_t a = Generators[idx];
+    uint64_t a = Generators[idx];
     auto          r = 1_u64;
     while (e) {
       if (e & 1) r = (a * r) % Primes[idx];
       a = (a * a) % Primes[idx];
       e >>= 1;
     }
-    out[idx] = (std::uint32_t)r;
+    out[idx] = (uint32_t)r;
   }
   return out;
 }();
 
-constexpr std::uint32_t Mod = 1'000'000'007;
+constexpr uint32_t Mod = 1'000'000'007;
 
 // could be MultiMint<Primes.[:]> if brevzin generalized packs get accepted
 using FMint = ivl::nt::MultiMint<Primes[0], Primes[1], Primes[2]>; //, Primes[3]>;
@@ -267,8 +267,8 @@ int main() {
     convert_to_dft(genfns[n], dfts[n]);
   }
 
-  std::uint32_t n{cin};
-  std::uint32_t lim{cin};
+  uint32_t n{cin};
+  uint32_t lim{cin};
 
   Mint acc = 0;
 

@@ -14,9 +14,9 @@ using namespace ivl::io::vector_elems;
 using namespace ivl::literals::ints_exact;
 
 int main() {
-  for (auto ti : std::views::indices(std::uint32_t{cin})) {
-    std::uint32_t              n{cin}, m{cin}, k{cin};
-    std::vector<std::uint32_t> a(n), b(m);
+  for (auto ti : std::views::indices(uint32_t{cin})) {
+    uint32_t              n{cin}, m{cin}, k{cin};
+    std::vector<uint32_t> a(n), b(m);
     std::cin >> a >> b;
 
     if (k > 2) k = k % 2 + 2;

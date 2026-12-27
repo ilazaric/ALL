@@ -16,8 +16,8 @@ namespace ivl::build_system {
 struct task_executor {
   linux::epoll_file_descriptor efd;
   std::filesystem::path root_cgroup_dir;
-  std::size_t default_cpu_max_percentage;
-  std::size_t default_memory_limit;
+  size_t default_cpu_max_percentage;
+  size_t default_memory_limit;
   std::chrono::nanoseconds default_time_limit;
 
   explicit task_executor(const std::filesystem::path& root_cgroup_dir, const task_limits& limits = {})
@@ -56,9 +56,9 @@ struct task_executor {
     // TODO: could replace `task_identifier` use with `task_index`, removing allocation
     std::string task_identifier;
     std::chrono::time_point<std::chrono::steady_clock> start_time_point;
-    std::size_t task_index;
+    size_t task_index;
 
-    bool is_reaped() const { return task_index == (std::size_t)-1 || pidfd.empty(); }
+    bool is_reaped() const { return task_index == (size_t)-1 || pidfd.empty(); }
 
     void terminate_cgroup() { linux::write_file_slow(cgroup_dir / "cgroup.kill", "1"); }
 
@@ -138,11 +138,11 @@ struct task_executor {
   };
 
   std::vector<running_task_state> tasks;
-  std::vector<std::size_t> unused_slots;
+  std::vector<size_t> unused_slots;
   // TODO: kinda hate this, if epoll works well enough this can be killed off
-  std::map<std::size_t, std::size_t> task_index_to_slot;
-  std::size_t active_task_count = 0;
-  std::size_t seen_task_count = 0;
+  std::map<size_t, size_t> task_index_to_slot;
+  size_t active_task_count = 0;
+  size_t seen_task_count = 0;
 
   std::filesystem::path create_new_cgroup() {
     namespace sys = linux::throwing_syscalls;
@@ -170,7 +170,7 @@ struct task_executor {
 
     auto argv_envp_helper = [](const std::vector<std::string>& seq) {
       std::vector<const char*> ret(seq.size() + 1, nullptr);
-      for (std::size_t i = 0; i < seq.size(); ++i) ret[i] = seq[i].c_str();
+      for (size_t i = 0; i < seq.size(); ++i) ret[i] = seq[i].c_str();
       return ret;
     };
 
@@ -211,7 +211,7 @@ struct task_executor {
         .pidfd = reinterpret_cast<uint64_t>(&pidfd),
         .stack = reinterpret_cast<uintptr_t>(&stack[0]),
         .stack_size = sizeof(stack),
-        .cgroup{(std::uint64_t)cgroupfd.get()},
+        .cgroup{(uint64_t)cgroupfd.get()},
       };
       linux::generic_clone3(sys::semantic, clone3_args, [&] {
         namespace sys = linux::terminate_syscalls;
@@ -228,8 +228,8 @@ struct task_executor {
     }
     auto start_time_point = std::chrono::steady_clock::now();
 
-    std::size_t task_index = seen_task_count++;
-    std::size_t slot_index;
+    size_t task_index = seen_task_count++;
+    size_t slot_index;
     if (unused_slots.empty()) {
       slot_index = tasks.size();
       tasks.emplace_back(running_task_state{});
@@ -264,7 +264,7 @@ struct task_executor {
     namespace sys = linux::throwing_syscalls;
     struct epoll_event event;
     efd.wait_block_forever(sys::semantic, {&event, &event + 1});
-    std::size_t task_index = event.data.u64;
+    size_t task_index = event.data.u64;
     --active_task_count;
     contract_assert(task_index < seen_task_count);
     contract_assert(task_index_to_slot.contains(task_index));

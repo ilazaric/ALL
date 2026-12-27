@@ -16,16 +16,16 @@ using namespace ivl::logger::default_logger;
 
 int main() {
   for (auto ti : std::views::indices((int)cin)) {
-    std::uint32_t             n{cin};
-    std::int64_t              k{cin};
-    std::vector<std::int64_t> a(n);
+    uint32_t             n{cin};
+    int64_t              k{cin};
+    std::vector<int64_t> a(n);
     std::cin >> ivl::io::Elems{a};
     for (auto& el : a)
       el -= k;
 
-    bool has_neg  = std::ranges::any_of(a, [](std::int64_t el) { return el < 0; });
-    bool has_zero = std::ranges::any_of(a, [](std::int64_t el) { return el == 0; });
-    bool has_pos  = std::ranges::any_of(a, [](std::int64_t el) { return el > 0; });
+    bool has_neg  = std::ranges::any_of(a, [](int64_t el) { return el < 0; });
+    bool has_zero = std::ranges::any_of(a, [](int64_t el) { return el == 0; });
+    bool has_pos  = std::ranges::any_of(a, [](int64_t el) { return el > 0; });
     if (has_neg + has_zero + has_pos > 1) {
       std::cout << -1 << std::endl;
       continue;

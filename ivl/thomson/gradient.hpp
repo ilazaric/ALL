@@ -21,8 +21,8 @@ std::vector<point> gradient(std::span<const point> points) {
   // -0.5 * ((a-b)^2)^-1.5 * { 2a-2b, 2b-2a }
   // -1 * ((a-b)^2)^-1.5 * { a-b, b-a }
   std::vector<point> ret(points.size(), point{});
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < i; ++j) {
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < i; ++j) {
       auto c = 1 / distance(points[i], points[j]);
       // c = -c * c * c;
       auto foo = (points[i] - points[j]) * (c * c * c);
@@ -33,9 +33,9 @@ std::vector<point> gradient(std::span<const point> points) {
 }
 
 // assumes points are normed
-point gradient_for(std::span<const point> points, std::size_t j) {
+point gradient_for(std::span<const point> points, size_t j) {
   point ret{};
-  for (std::size_t i = 0; i < points.size(); ++i)
+  for (size_t i = 0; i < points.size(); ++i)
     if (i != j) {
       auto c = 1 / distance(points[i], points[j]);
       c = -c * c * c;
@@ -54,9 +54,9 @@ std::vector<point> gradient2(std::span<const point> points) {
     return std::tuple(ani, dani, anormed);
   };
   std::vector pre(std::from_range, points | std::views::transform(foo));
-  for (std::size_t i = 0; i < points.size(); ++i) {
+  for (size_t i = 0; i < points.size(); ++i) {
     auto [ani, dani, anormed] = pre[i]; // foo(points[i]);
-    for (std::size_t j = 0; j < i; ++j) {
+    for (size_t j = 0; j < i; ++j) {
       // d [ ((a/an - b/bn)^2)^-0.5 ]
       // -0.5 * ((a/an - b/bn)^2)^-1.5 * d [ (a/an - b/bn)^2 ]
       // -0.5 * ((a/an - b/bn)^2)^-1.5 * d [ (a*ani - b*bni)^2 ]
@@ -183,8 +183,8 @@ std::vector<point2> diff2(std::span<const point> points) {
   //   ani * (d2 bni) * d1 [ a.b ] +
   //   ani * bni * dd [ a.b ]
   // )
-  for (std::size_t i = 0; i < points.size(); ++i) {
-    for (std::size_t j = 0; j < i; ++j) {
+  for (size_t i = 0; i < points.size(); ++i) {
+    for (size_t j = 0; j < i; ++j) {
       auto a = points[i];
       auto b = points[j];
       auto& daa = ret[i * points.size() + i];
@@ -248,8 +248,8 @@ std::vector<point2> diff2(std::span<const point> points) {
       }
     }
   }
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < points.size(); ++j) {
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < points.size(); ++j) {
       auto delta = ret[i * points.size() + j] - pptranspose(ret[j * points.size() + i]);
       for (int x = 0; x < 3; ++x)
         for (int y = 0; y < 3; ++y) {

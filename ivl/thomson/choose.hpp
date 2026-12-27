@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <vector>
 
-std::size_t choose(std::size_t a, std::size_t b) {
-  static std::vector<std::vector<std::size_t>> cache;
+size_t choose(size_t a, size_t b) {
+  static std::vector<std::vector<size_t>> cache;
   if (a < b) return 0;
   if (b == 0 || b == a) return 1;
   while (cache.size() <= a) cache.push_back({1});

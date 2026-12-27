@@ -17,31 +17,31 @@ namespace ivl::graph {
 
   // vec[x] == vec[y] iff x and y in same component
   // colors = 0..#
-  std::vector<std::uint32_t> SCC(const directed_graph& G) {
+  std::vector<uint32_t> SCC(const directed_graph& G) {
     struct Engine {
       enum class Color { not_visited, on_stack, finished };
 
       struct NodeState {
-        std::uint32_t time_seen;
-        std::uint32_t time_done;
-        std::uint32_t back_lo;
-        std::uint32_t back_hi;
+        uint32_t time_seen;
+        uint32_t time_done;
+        uint32_t back_lo;
+        uint32_t back_hi;
         Color         color = Color::not_visited;
       };
 
       const directed_graph&       G;
       std::vector<NodeState>     states;
-      std::vector<std::uint32_t> stack;
-      std::vector<std::uint32_t> partition;
-      std::uint32_t              partition_count;
-      std::uint32_t              time;
+      std::vector<uint32_t> stack;
+      std::vector<uint32_t> partition;
+      uint32_t              partition_count;
+      uint32_t              time;
 
       Engine(const directed_graph& G)
           : G(G), states(G.node_count()), stack(), partition(G.node_count()), partition_count(0), time(0) {
         stack.reserve(G.node_count());
       }
 
-      void process(std::uint32_t node) {
+      void process(uint32_t node) {
         states[node].time_seen = time;
         states[node].back_lo   = time;
         states[node].back_hi   = time;

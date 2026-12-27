@@ -93,7 +93,7 @@ std::vector<point> fixup(std::span<const point> points, double* last = nullptr) 
   }
   std::vector<point> copy(points.size());
   auto mix = [&](double r) -> std::span<const point> {
-    for (std::size_t i = 0; i < points.size(); ++i) copy[i] = points[i] - r * g[i];
+    for (size_t i = 0; i < points.size(); ++i) copy[i] = points[i] - r * g[i];
     normalize(copy);
     return copy;
   };
@@ -125,7 +125,7 @@ bool try_gradient_fixup(std::span<point> points, double& ev, double* last = null
   auto nxt = fixup(points, last);
   auto nxt_ev = evaluate(nxt);
   if (nxt_ev > ev - 1e-5) return false;
-  for (std::size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
+  for (size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
   ev = nxt_ev;
   normalize(points);
   return true;
@@ -134,7 +134,7 @@ bool try_gradient_fixup(std::span<point> points, double& ev, double* last = null
 void repeat_gradient_fixup(std::span<point> points, double& ev) {
   double last = 1.0;
   // while (try_gradient_fixup(points, ev, &last)) ;//LOG(ev, last);
-  for (std::size_t i = 0; i < 500; ++i) try_gradient_fixup(points, ev, &last);
+  for (size_t i = 0; i < 500; ++i) try_gradient_fixup(points, ev, &last);
 }
 
 double attempt(int n) {
@@ -167,19 +167,19 @@ bool try_newton_fixup(std::span<point> points, double& ev) {
   auto g = gradient2(points);
   auto g2 = diff2(points);
   double up = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
+  for (size_t i = 0; i < points.size(); ++i) up += dot(g[i], g[i]);
   double down = 0.0;
-  for (std::size_t i = 0; i < points.size(); ++i)
-    for (std::size_t j = 0; j < points.size(); ++j)
+  for (size_t i = 0; i < points.size(); ++i)
+    for (size_t j = 0; j < points.size(); ++j)
       for (int k = 0; k < 3; ++k)
         for (int l = 0; l < 3; ++l) down += g2[i * points.size() + j][k][l] * g[i][k] * g[j][l];
   double coef = -up / down;
   // LOG(coef);
   std::vector nxt(std::from_range, points);
-  for (std::size_t i = 0; i < points.size(); ++i) nxt[i] += coef * g[i];
+  for (size_t i = 0; i < points.size(); ++i) nxt[i] += coef * g[i];
   auto nxt_ev = evaluate(nxt);
   // if (nxt_ev > ev - 1e-5) return false;
-  for (std::size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
+  for (size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
   ev = nxt_ev;
   normalize(points);
   return true;
@@ -243,7 +243,7 @@ std::vector<point> restricted_fixup(std::span<const point> points) {
   auto g = gradient(points);
   auto mix = [&](double r) {
     std::vector copy(std::from_range, points);
-    for (std::size_t i = 0; i < points.size(); ++i) copy[i] += -r * g[i];
+    for (size_t i = 0; i < points.size(); ++i) copy[i] += -r * g[i];
     for (auto& p : copy) {
       p.x = std::max(p.x, 0.02);
       p.y = std::max(p.y, 0.02);
@@ -275,7 +275,7 @@ bool try_restricted_gradient_fixup(std::span<point> points, double& ev) {
   auto nxt = restricted_fixup(points);
   auto nxt_ev = evaluate(nxt);
   if (nxt_ev > ev - 1e-5) return false;
-  for (std::size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
+  for (size_t i = 0; i < points.size(); ++i) points[i] = nxt[i];
   ev = nxt_ev;
   normalize(points);
   return true;

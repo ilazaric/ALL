@@ -14,9 +14,9 @@
 // IVL add_compiler_flags("-static")
 
 struct cache_stats {
-  std::size_t core_accessible_size;
-  std::size_t associativity;
-  std::size_t number_of_sets;
+  size_t core_accessible_size;
+  size_t associativity;
+  size_t number_of_sets;
 };
 
 constexpr cache_stats l1i{
@@ -52,11 +52,11 @@ static_assert(checks_out(l1d));
 static_assert(checks_out(l2));
 static_assert(checks_out(l3));
 
-constexpr std::size_t page_size = 1 << 30;
+constexpr size_t page_size = 1 << 30;
 
 struct alignas(64) cache_line {
   cache_line* next;
-  std::size_t unused[7];
+  size_t unused[7];
 };
 
 static_assert(sizeof(cache_line) == 64);
@@ -83,7 +83,7 @@ inline ivl::tsc_duration single_run(cache_line* start) {
 
 // TODO: take a look at the asm
 [[gnu::noinline]]
-ivl::tsc_duration multi_run(cache_line* start, std::size_t n) {
+ivl::tsc_duration multi_run(cache_line* start, size_t n) {
   DoNotOptimize(single_run(start)); // to warm up the memory, so every run is uniform
   ivl::tsc_duration ret{};
   while (n--) ret += single_run(start);
@@ -93,7 +93,7 @@ ivl::tsc_duration multi_run(cache_line* start, std::size_t n) {
 // dont use, go through multi_run
 [[gnu::always_inline]]
 inline ivl::tsc_duration single_run2(cache_line* start) {
-  std::size_t cycle_start = 0;
+  size_t cycle_start = 0;
   auto current = start;
   do {
     cycle_start += current->unused[0]; // zero
@@ -104,7 +104,7 @@ inline ivl::tsc_duration single_run2(cache_line* start) {
 
 // TODO: take a look at the asm
 [[gnu::noinline]]
-ivl::tsc_duration multi_run2(cache_line* start, std::size_t n) {
+ivl::tsc_duration multi_run2(cache_line* start, size_t n) {
   DoNotOptimize(single_run(start)); // to warm up the memory, so every run is uniform
   auto cycle_start = ivl::tsc_now();
   while (n--) cycle_start += single_run2(start);
@@ -114,7 +114,7 @@ ivl::tsc_duration multi_run2(cache_line* start, std::size_t n) {
 
 // TODO: take a look at the asm
 [[gnu::noinline]]
-ivl::tsc_duration multi_run3(cache_line* start, std::size_t n) {
+ivl::tsc_duration multi_run3(cache_line* start, size_t n) {
   auto current = start;
   asm volatile(".Lwarmup_start_%=:\n\t"
                "mov (%0), %0\n\t"
@@ -140,7 +140,7 @@ ivl::tsc_duration multi_run3(cache_line* start, std::size_t n) {
 // TODO: take a look at the asm
 // TODO: i think this is a bit incorrect, constraints should say it reads from memory
 [[gnu::noinline]]
-ivl::tsc_duration multi_run4(cache_line* start, std::size_t n) {
+ivl::tsc_duration multi_run4(cache_line* start, size_t n) {
   auto current = start;
   asm volatile(".Lwarmup_start_%=:\n\t"
                "test %0, %0\n\t"

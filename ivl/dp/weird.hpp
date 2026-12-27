@@ -76,9 +76,9 @@ namespace ivl::dp {
   struct normal_tag_type {};
   constexpr normal_tag_type normal{};
 
-  template <std::size_t Depth>
+  template <size_t Depth>
   struct debug_tag_type {};
-  template <std::size_t Depth = 1>
+  template <size_t Depth = 1>
   constexpr debug_tag_type<Depth> debug{};
 
   template <typename RT, typename... Ts>
@@ -132,7 +132,7 @@ namespace ivl::dp {
       return ret;
     }
 
-    template <std::size_t Depth>
+    template <size_t Depth>
     DebugExpression<ShapeRT> compute(ShapeTs... args, debug_tag_type<Depth>) {
       using next_tag_type = std::conditional_t<Depth == 0, normal_tag_type, debug_tag_type<Depth - 1>>;
       return get_parent().recursive_expression(args..., next_tag_type{});

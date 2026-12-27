@@ -59,12 +59,12 @@ struct running_task {
   std::filesystem::path cgroup_dir;
 };
 
-running_task launch_task(const task& t, size_t max_cpu, std::size_t max_memory) { todo(); }
+running_task launch_task(const task& t, size_t max_cpu, size_t max_memory) { todo(); }
 
 struct build_ecosystem {
   std::vector<build_task> tasks;
 
-  std::map<std::filesystem::path, std::size_t> output_to_task;
+  std::map<std::filesystem::path, size_t> output_to_task;
 
   
 

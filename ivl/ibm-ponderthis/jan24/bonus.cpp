@@ -13,7 +13,7 @@ using namespace ivl::logger::default_logger;
 constexpr std::array<std::array<int, 4>, 4> row_signs{+1, +1, -1, -1, +1, +1, +1, -1, +1, -1, +1, +1, +1, -1, +1, -1};
 constexpr std::array<std::array<int, 4>, 4> col_signs{+1, +1, +1, -1, +1, +1, -1, -1, +1, -1, -1, +1, +1, +1, +1, +1};
 
-int row_flip_sum(const std::array<int, 16>& matrix, std::uint32_t row, std::uint32_t mask) {
+int row_flip_sum(const std::array<int, 16>& matrix, uint32_t row, uint32_t mask) {
   mask *= 2;
   int acc = 0;
   for (auto col : std::views::indices(4))
@@ -21,7 +21,7 @@ int row_flip_sum(const std::array<int, 16>& matrix, std::uint32_t row, std::uint
   return acc;
 }
 
-int col_flip_sum(std::array<int, 16>& matrix, std::uint32_t col, std::uint32_t mask) {
+int col_flip_sum(std::array<int, 16>& matrix, uint32_t col, uint32_t mask) {
   mask *= 2;
   int acc = 0;
   for (auto row : std::views::indices(4))
@@ -52,13 +52,13 @@ int main() {
           if (left[idx] == right[idx]) goto skip;
 
         {
-          std::uint32_t acc           = 0;
-          std::uint32_t total_mask    = 0;
-          auto          get_row_index = [](std::uint32_t row, std::uint32_t pos) { return row * 7 + pos; };
-          auto          get_col_index = [](std::uint32_t col, std::uint32_t pos) { return 3 + 7 * pos + col; };
+          uint32_t acc           = 0;
+          uint32_t total_mask    = 0;
+          auto          get_row_index = [](uint32_t row, uint32_t pos) { return row * 7 + pos; };
+          auto          get_col_index = [](uint32_t col, uint32_t pos) { return 3 + 7 * pos + col; };
           for (auto idx : std::views::indices(4)) {
-            std::uint32_t row_mask = 0;
-            std::uint32_t col_mask = 0;
+            uint32_t row_mask = 0;
+            uint32_t col_mask = 0;
             for (auto mask : std::views::indices(1u << 3)) {
               if (row_flip_sum(left, idx, mask) == row_flip_sum(right, idx, mask))
                 if (std::popcount(mask) > std::popcount(row_mask)) row_mask = mask;

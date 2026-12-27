@@ -131,7 +131,7 @@ void rmws(std::string_view& sv) {
 
 std::string_view consumestr(std::string_view& sv) {
   if (sv.empty()) return {};
-  std::size_t idx = 0;
+  size_t idx = 0;
   while (idx < sv.size() && !std::isspace(sv[idx]) && sv[idx] != '\\' && sv[idx] != '{' && sv[idx] != '}')
     ++idx;
   auto ret = sv.substr(0, idx);

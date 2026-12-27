@@ -19,7 +19,7 @@ namespace ivl::langs::tiny {
   };
 
   struct Number {
-    std::int64_t number;
+    int64_t number;
   };
 
   struct True {};

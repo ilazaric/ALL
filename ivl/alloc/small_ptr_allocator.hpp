@@ -21,8 +21,8 @@ namespace ivl::alloc {
 
       // pointer_traits
       using element_type    = T;
-      using size_type       = std::uint32_t;
-      using difference_type = std::int32_t;
+      using size_type       = uint32_t;
+      using difference_type = int32_t;
 
       template <typename U>
       using rebind = Pointer<U, Traits>;
@@ -58,7 +58,7 @@ namespace ivl::alloc {
       static constexpr bool isConst = std::is_const_v<T>;
       static constexpr bool isVoid  = std::is_void_v<T>;
 
-      std::uint32_t offset;
+      uint32_t offset;
 
       // TODO: check if needed
       // Pointer() : offset(0){}
@@ -147,7 +147,7 @@ namespace ivl::alloc {
       // -1 bc first chunk is not used bc nullptr lives there
       using segment_tree_type = SegmentTree2<Traits::storage.size() / Traits::segment_tree_chunk_size>;
 
-      static std::uint32_t chunk_count(std::uint32_t n) {
+      static uint32_t chunk_count(uint32_t n) {
         return (n + Traits::segment_tree_chunk_size - 1) / Traits::segment_tree_chunk_size;
       }
 
@@ -167,7 +167,7 @@ namespace ivl::alloc {
 
       inline static segment_tree_type& segment_tree = initialize_segment_tree();
 
-      static pointer segment_tree_allocate(std::uint32_t n) {
+      static pointer segment_tree_allocate(uint32_t n) {
         auto alloc = segment_tree.take(chunk_count(n));
         if (alloc == segment_tree_type::FAILURE) [[unlikely]] {
           throw std::bad_alloc{};
@@ -177,18 +177,18 @@ namespace ivl::alloc {
         return out;
       }
 
-      static void segment_tree_deallocate(pointer p, std::uint32_t n) {
+      static void segment_tree_deallocate(pointer p, uint32_t n) {
         auto x = p.offset / Traits::segment_tree_chunk_size;
         segment_tree.give(x, chunk_count(n));
       }
 
       inline static std::array<pointer, Traits::free_list_limit + 1> free_list_heads{};
 
-      static pointer free_list_allocate(std::uint32_t n) {
+      static pointer free_list_allocate(uint32_t n) {
         pointer& head = free_list_heads[n];
         if (!head) [[unlikely]] {
           auto ptr = segment_tree_allocate(n * Traits::free_list_steal_coef);
-          for (std::uint32_t i = 0; i < Traits::free_list_steal_coef; ++i) {
+          for (uint32_t i = 0; i < Traits::free_list_steal_coef; ++i) {
             auto newhead = static_cast<Pointer<pointer, Traits>>(ptr);
             ptr.offset += n;
             std::construct_at(&*newhead, head);
@@ -203,16 +203,16 @@ namespace ivl::alloc {
         return cpy;
       }
 
-      static void free_list_deallocate(pointer p, std::uint32_t n) {
+      static void free_list_deallocate(pointer p, uint32_t n) {
         auto& head    = free_list_heads[n];
         auto  newhead = static_cast<Pointer<pointer, Traits>>(p);
         std::construct_at(&*newhead, head);
         head = newhead;
       }
 
-      static std::uint32_t align32(std::uint32_t n) { return (n + 3u) & ~3u; }
+      static uint32_t align32(uint32_t n) { return (n + 3u) & ~3u; }
 
-      static pointer allocate(std::uint32_t n) {
+      static pointer allocate(uint32_t n) {
         n = align32(n);
         // TODO
         if (n <= Traits::free_list_limit) [[likely]] {
@@ -222,7 +222,7 @@ namespace ivl::alloc {
         }
       }
 
-      static void deallocate(pointer p, std::uint32_t n) {
+      static void deallocate(pointer p, uint32_t n) {
         n = align32(n);
         // TODO
         if (n <= Traits::free_list_limit) [[likely]] {
@@ -245,19 +245,19 @@ namespace ivl::alloc {
 
     using value_type = T;
 
-    using size_type       = std::uint32_t;
-    using difference_type = std::int32_t;
+    using size_type       = uint32_t;
+    using difference_type = int32_t;
 
     template <typename U>
     struct rebind {
       using other = SmallPtrAllocator<U, Traits>;
     };
 
-    static pointer allocate(std::uint32_t n) {
+    static pointer allocate(uint32_t n) {
       return (n, static_cast<pointer>(spa_detail::Allocator<Traits>::allocate(n * sizeof(T))));
     }
 
-    static void deallocate(pointer p, std::uint32_t n) {
+    static void deallocate(pointer p, uint32_t n) {
       // LOG(p, n);
       spa_detail::Allocator<Traits>::deallocate(static_cast<void_pointer>(p), n * sizeof(T));
     }

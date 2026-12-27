@@ -12,14 +12,14 @@
 
 namespace html {
 std::vector<std::ofstream*> pages;
-std::vector<std::size_t> depths;
+std::vector<size_t> depths;
 
 std::ofstream& current_page() {
   contract_assert(pages.size());
   return *pages.back();
 }
 
-std::size_t& current_depth() {
+size_t& current_depth() {
   contract_assert(depths.size());
   return depths.back();
 }

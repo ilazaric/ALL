@@ -18,11 +18,11 @@ std::ostream& operator<<(std::ostream& out, const std::vector<T>& vec) {
 template<typename T>
 std::istream& operator>>(std::istream& in, std::vector<T>& vec) {
   vec.clear();
-  std::size_t len;
+  size_t len;
   in >> len;
   vec.reserve(len);
   T value;
-  for (std::size_t i = 0; i < len; ++i) {
+  for (size_t i = 0; i < len; ++i) {
     in >> value;
     // `emplace_back` does same thing here
     vec.push_back(std::move(value));

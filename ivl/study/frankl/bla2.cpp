@@ -7,12 +7,12 @@
 #include "family"
 #include "tester"
 
-// constexpr std::size_t N = 10;
-// constexpr std::size_t MAXSIZE = (1uz << N);
+// constexpr size_t N = 10;
+// constexpr size_t MAXSIZE = (1uz << N);
 
 // using Fam = Family<N>;
 
-template <std::size_t N>
+template <size_t N>
 void dump() {
   auto v = generate<N>();
   std::cout << "counts: " << N << " -> " << v.size() << std::endl;

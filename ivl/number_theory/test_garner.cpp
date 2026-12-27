@@ -14,22 +14,22 @@ using namespace ivl::logger::default_logger;
 std::mt19937 gen(101);
 
 void test() {
-  std::vector<std::uint32_t> primes;
+  std::vector<uint32_t> primes;
   for (auto idx : std::views::iota(2_u32)) {
     if (primes.size() == 1000) break;
     if (ivl::nt::is_prime(idx)) primes.push_back(idx);
   }
 
-  std::vector<std::pair<std::uint32_t, std::uint32_t>> data;
-  std::uniform_int_distribution<std::uint32_t>         dist(0_u32, std::numeric_limits<std::uint32_t>::max());
+  std::vector<std::pair<uint32_t, uint32_t>> data;
+  std::uniform_int_distribution<uint32_t>         dist(0_u32, std::numeric_limits<uint32_t>::max());
   for (auto idx : std::views::indices(100)) {
     data.emplace_back(dist(gen), dist(gen));
   }
 
-  std::vector<std::uint32_t> rems(primes.size(), 0);
+  std::vector<uint32_t> rems(primes.size(), 0);
   for (auto [x, y] : data)
     for (auto idx : std::views::indices(primes.size()))
-      rems[idx] = (std::uint32_t)(((std::uint64_t)rems[idx] * x % primes[idx] + y) % primes[idx]);
+      rems[idx] = (uint32_t)(((uint64_t)rems[idx] * x % primes[idx] + y) % primes[idx]);
 
   using RT = ivl::nt::MultiMint<1'000'000'007>;
   RT acc;

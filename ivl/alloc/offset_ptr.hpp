@@ -6,7 +6,7 @@
 
 namespace ivl::alloc {
 
-  template <typename T, std::uintptr_t Offset, typename OffsetType = std::uint32_t>
+  template <typename T, std::uintptr_t Offset, typename OffsetType = uint32_t>
   struct offset_ptr {
   private:
     OffsetType offset;

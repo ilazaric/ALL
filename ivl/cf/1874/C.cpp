@@ -75,17 +75,17 @@ using namespace ivl::io;
 
  */
 
-std::int64_t gcd(std::int64_t a, std::int64_t b) {
+int64_t gcd(int64_t a, int64_t b) {
   while (b)
     a %= b, std::swap(a, b);
   return abs(a);
 }
 
 struct Frac {
-  std::int64_t num, den;
+  int64_t num, den;
   Frac() : num(0), den(1) {}
-  Frac(std::int64_t num) : num(num), den(1) {}
-  Frac(std::int64_t pnum, std::int64_t pden) {
+  Frac(int64_t num) : num(num), den(1) {}
+  Frac(int64_t pnum, int64_t pden) {
     auto g = gcd(pnum, pden);
     num    = pnum / g;
     den    = pden / g;
@@ -121,16 +121,16 @@ int main() {
   { std::vector<Frac> probs;
     for (auto rep : std::views::indices(5)){
       std::vector<Frac> nprobs(probs.size()+2);
-      nprobs[0] = Frac{1}/Frac{(std::int64_t)nprobs.size()};
+      nprobs[0] = Frac{1}/Frac{(int64_t)nprobs.size()};
       for (auto dropped : std::views::iota(1_u32, nprobs.size()))
         for (auto curr : std::views::iota(1_u32, nprobs.size()))
           if (dropped != curr)
-            nprobs[curr] += probs[curr-1-(dropped<curr)] / Frac{(std::int64_t)nprobs.size()};
+            nprobs[curr] += probs[curr-1-(dropped<curr)] / Frac{(int64_t)nprobs.size()};
       probs = std::move(nprobs);
       std::cout << Elems{probs} << std::endl;
       // auto cpy = probs;
       // for (auto& elem : cpy)
-      //   elem = Frac{1, (std::int64_t)probs.size()} - elem;
+      //   elem = Frac{1, (int64_t)probs.size()} - elem;
       // std::cout << cpy << std::endl;
     }
   }
@@ -154,11 +154,11 @@ int main() {
 
   // return 0;
 
-  for (auto ti : std::views::indices(std::uint32_t{cin})) {
-    std::uint32_t                                        n{cin};
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> edges{cin};
+  for (auto ti : std::views::indices(uint32_t{cin})) {
+    uint32_t                                        n{cin};
+    std::vector<std::pair<uint32_t, uint32_t>> edges{cin};
 
-    std::vector<std::vector<std::uint32_t>> outs(n);
+    std::vector<std::vector<uint32_t>> outs(n);
     for (auto [x, y] : edges)
       outs[x - 1].push_back(y - 1);
 
@@ -185,7 +185,7 @@ int main() {
       std::vector vp(subview.begin(), subview.end());
       std::ranges::sort(vp);
       std::ranges::reverse(vp);
-      for (std::uint32_t vi = 0; vi < vp.size(); ++vi)
+      for (uint32_t vi = 0; vi < vp.size(); ++vi)
         vp[vi] *= fpre[vp.size() / 2][vi];
       std::ranges::sort(vp);
       probs[idx] = std::accumulate(vp.begin(), vp.end(), 0.0);

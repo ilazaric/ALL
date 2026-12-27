@@ -37,7 +37,7 @@ template<typename Rep>
 [[gnu::noinline]]
 void print_stats(const std::vector<Rep>& data, std::string_view name) {
   std::vector<double> samples;
-  for (std::size_t i = 1; i < data.size(); ++i) {
+  for (size_t i = 1; i < data.size(); ++i) {
     if constexpr (std::same_as<Rep, timespec>) {
       samples.push_back(
         (double)(data[i].tv_sec - data[i - 1].tv_sec) * 1'000'000'000.0 +
@@ -56,8 +56,8 @@ void print_stats(const std::vector<Rep>& data, std::string_view name) {
     contract_assert(q >= 0 && q <= 1);
     if (q == 1) return samples.back();
     double expanded = q * (samples.size() - 1);
-    std::size_t low_index = (std::size_t)expanded;
-    std::size_t high_index = low_index + 1;
+    size_t low_index = (size_t)expanded;
+    size_t high_index = low_index + 1;
     double mix = expanded - (double)low_index;
     return samples[low_index] * (1 - mix) + samples[high_index] * mix;
   };
@@ -86,13 +86,13 @@ void print_stats(const std::vector<Rep>& data, std::string_view name) {
   std::println("{}", cv);
 }
 
-constexpr std::size_t sample_count = 1'000'000;
+constexpr size_t sample_count = 1'000'000;
 
 #define EXPERIMENT(CLOCK)                                                                                              \
   [[gnu::noinline]]                                                                                                    \
   void experiment_##CLOCK() {                                                                                          \
     std::vector<timespec> data(sample_count);                                                                          \
-    for (std::size_t i = 0; i < sample_count; ++i) clock_gettime(CLOCK, &data[i]);                                     \
+    for (size_t i = 0; i < sample_count; ++i) clock_gettime(CLOCK, &data[i]);                                     \
     contract_assert(errno == 0);                                                                                       \
     print_stats(data, #CLOCK);                                                                                         \
   }
@@ -114,14 +114,14 @@ template<typename Clock>
 [[gnu::noinline]]
 void experiment_cxx() {
   std::vector<typename Clock::time_point> data(sample_count);
-  for (std::size_t i = 0; i < sample_count; ++i) data[i] = Clock::now();
+  for (size_t i = 0; i < sample_count; ++i) data[i] = Clock::now();
   print_stats(data, display_string_of(dealias(^^Clock)));
 }
 
 consteval std::vector<std::meta::info> find_all_clocks() {
   std::vector<std::meta::info> ret;
   std::vector<std::meta::info> candidates = members_of(^^std::chrono, std::meta::access_context::unchecked());
-  for (std::size_t i = 0; i < candidates.size(); ++i) {
+  for (size_t i = 0; i < candidates.size(); ++i) {
     auto member = candidates[i];
     if (is_namespace(member)) {
       candidates.insert_range(candidates.end(), members_of(member, std::meta::access_context::unchecked()));
@@ -181,7 +181,7 @@ cpuid_ret cpuid(unsigned int op, int count = 0) {
   return ret;
 }
 
-std::uint64_t compute_tsc() {
+uint64_t compute_tsc() {
   auto max_leaf = cpuid(0x0).eax;
   auto max_extended_leaf = cpuid(0x80000000).eax;
   if (max_extended_leaf == max_leaf) {
@@ -202,7 +202,7 @@ std::uint64_t compute_tsc() {
   }
   auto [denominator, numerator, nominal_art_frequency, _] = cpuid(0x15);
   if (nominal_art_frequency != 0) {
-    auto tsc_freq = (std::uint64_t)nominal_art_frequency * numerator / denominator;
+    auto tsc_freq = (uint64_t)nominal_art_frequency * numerator / denominator;
     std::println(stderr, "INFO: cpuid(0x15) reports clock frequency, high quality path");
     std::println(stderr, "INFO: computed TSC frequency: {}", tsc_freq);
     return tsc_freq;
@@ -212,13 +212,13 @@ std::uint64_t compute_tsc() {
     std::println(stderr, "ERROR: cpuid supports inputs up to {:#x}, we need 0x16", max_leaf);
     std::exit(1);
   }
-  auto processor_base_frequency = (std::uint64_t)(cpuid(0x16).eax & ((1u << 16) - 1));
+  auto processor_base_frequency = (uint64_t)(cpuid(0x16).eax & ((1u << 16) - 1));
   processor_base_frequency *= 1'000'000;
   std::println(stderr, "WARN: using base frequency as TSC frequency: {}", processor_base_frequency);
   return processor_base_frequency;
 }
 
-const std::uint64_t tsc_freq = compute_tsc();
+const uint64_t tsc_freq = compute_tsc();
 
 // struct runtime_ratio_tag {};
 

@@ -38,10 +38,10 @@ using namespace ivl::logger::default_logger;
 
  */
 
-std::size_t common_prefix(std::ranges::range auto&& a, std::ranges::range auto&& b) {
+size_t common_prefix(std::ranges::range auto&& a, std::ranges::range auto&& b) {
   auto        ait = std::ranges::begin(a);
   auto        bit = std::ranges::begin(b);
-  std::size_t out = 0;
+  size_t out = 0;
   while (ait != std::ranges::end(a) && bit != std::ranges::end(b) && *ait == *bit)
     ++out, ++ait, ++bit;
   return out;
@@ -53,7 +53,7 @@ constexpr Mint P = 13337;
 int main() {
   std::ios_base::sync_with_stdio(false);
 
-  std::uint32_t    n{cin}, m{cin};
+  uint32_t    n{cin}, m{cin};
   std::string      sdata{cin}, tdata{cin};
   std::string_view s{sdata}, t{tdata};
 
@@ -87,14 +87,14 @@ int main() {
   for (auto i : std::views::indices(t.size()))
     Ppows[i + 1] = Ppows[i] * P;
 
-  auto shash = [&](std::uint32_t lo, std::uint32_t hi) { return shashes[hi] - shashes[lo] * Ppows[hi - lo]; };
+  auto shash = [&](uint32_t lo, uint32_t hi) { return shashes[hi] - shashes[lo] * Ppows[hi - lo]; };
 
-  std::size_t sol = 0;
+  size_t sol = 0;
 
   LOG(s.size(), t.size());
   LOG(s, t);
 
-  auto test_len = [&](std::uint32_t ylen) {
+  auto test_len = [&](uint32_t ylen) {
     LOG(ylen);
     if (ylen > s.size()) return;
 
@@ -102,19 +102,19 @@ int main() {
     if (shash(0, s.size() - ylen) != shash(ylen, s.size())) return;
     LOG(ylen);
 
-    std::uint32_t rep = (t.size() - s.size()) / ylen;
+    uint32_t rep = (t.size() - s.size()) / ylen;
     LOG(rep);
     Mint powsum = (Ppows[rep * ylen] - 1) / (Ppows[ylen] - 1);
     Mint hash   = shash(0, s.size()) + shash(0, ylen) * Ppows[s.size()] * powsum;
 
-    LOG((std::uint32_t)hash);
-    LOG((std::uint32_t)thash);
+    LOG((uint32_t)hash);
+    LOG((uint32_t)thash);
 
     if (hash == thash) sol += s.size() - ylen + 1;
   };
 
-  std::uint32_t delta = t.size() - s.size();
-  for (std::uint32_t d = 1; d * d <= delta; ++d)
+  uint32_t delta = t.size() - s.size();
+  for (uint32_t d = 1; d * d <= delta; ++d)
     if (delta % d == 0) {
       test_len(d);
       if (delta / d != d) test_len(delta / d);

@@ -72,8 +72,8 @@ namespace ivl {
     constexpr const_reverse_iterator crend() const noexcept { return sv.crend(); }
 
     // * element access
-    constexpr const_reference operator[](std::size_t pos) const { return sv[pos]; }
-    constexpr const_reference at(std::size_t pos) const { return sv.at(pos); }
+    constexpr const_reference operator[](size_t pos) const { return sv[pos]; }
+    constexpr const_reference at(size_t pos) const { return sv.at(pos); }
 
     // even if empty, there is a null character at one-past-the-end
     constexpr const_reference front() const noexcept { return sv.front(); }

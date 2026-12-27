@@ -14,17 +14,17 @@ using namespace ivl::logger::default_logger;
 
 int main() {
   for (auto ti : std::views::indices((int)cin)) {
-    std::uint32_t              n{cin};
-    std::vector<std::uint32_t> l(n), r(n), c(n);
+    uint32_t              n{cin};
+    std::vector<uint32_t> l(n), r(n), c(n);
     std::cin >> ivl::io::Elems{l} >> ivl::io::Elems{r} >> ivl::io::Elems{c};
     std::ranges::sort(l);
     std::ranges::sort(r);
     std::ranges::sort(c);
 
-    std::vector<std::uint64_t> lens;
+    std::vector<uint64_t> lens;
     auto                       lit = l.begin();
     auto                       rit = r.begin();
-    std::vector<std::uint32_t> stack;
+    std::vector<uint32_t> stack;
     while (lit != l.end()) {
       if (*lit <= *rit) {
         stack.push_back(*lit);

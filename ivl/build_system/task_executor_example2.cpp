@@ -56,14 +56,14 @@ std::optional<ivl::build_system::task_fingerprint> load_fingerprint(const ivl::b
 struct blatruc {
   std::vector<ivl::build_system::task_config> tasks;
   std::vector<std::optional<ivl::build_system::task_fingerprint>> fingerprints;
-  std::map<std::string, std::size_t> identifier2index;
-  std::map<std::filesystem::path, std::size_t> output2index;
+  std::map<std::string, size_t> identifier2index;
+  std::map<std::filesystem::path, size_t> output2index;
   std::vector<bool> checked;
   
-  std::vector<std::size_t> execs;
-  std::vector<std::size_t> dependency_counts;
+  std::vector<size_t> execs;
+  std::vector<size_t> dependency_counts;
 
-  std::size_t register_task(const ivl::build_system::task_config& task) {
+  size_t register_task(const ivl::build_system::task_config& task) {
     contract_assert(!identifier2index.contains(task.identifier));
     auto index = tasks.size();
     tasks.push_back(task);
@@ -77,7 +77,7 @@ struct blatruc {
     return index;
   }
 
-  void execute_task(std::size_t index) {
+  void execute_task(size_t index) {
     contract_assert(index < tasks.size());
     if (checked[index]) return;
     checked[index] = true;
