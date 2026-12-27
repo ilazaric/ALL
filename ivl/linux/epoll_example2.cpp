@@ -6,9 +6,6 @@
 #include <sys/epoll.h>
 #include <sys/wait.h>
 
-// TODO: gcc bug, remove when fixed: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=124648
-#define pre(...)
-
 int main() {
   namespace sys = ivl::linux::throwing_syscalls;
 
@@ -17,7 +14,7 @@ int main() {
   static constexpr size_t parallelism_limit = 3;
 
   auto add_fd = [&](int fd) pre(running_count < parallelism_limit) {
-    // LOG(fd);
+    (void)parallelism_limit;
     epoll_event ev;
     ev.events = EPOLLIN;
     ev.data.fd = fd;
@@ -32,6 +29,7 @@ int main() {
 
   auto launch_process = [&](int arg) pre(running_count < parallelism_limit) {
     (void)running_count;
+    (void)parallelism_limit;
     alignas(16) char stack[1ULL << 12];
 
     int pidfd = -1;

@@ -18,9 +18,6 @@
 // https://darkcoding.net/software/linux-what-can-you-epoll/
 // https://www.corsix.org/content/what-is-a-pidfd
 
-// https://gcc.gnu.org/bugzilla/show_bug.cgi?id=124765
-#define pre(...)
-
 namespace ivl::linux {
 using epoll_create_enum = checked_flag_enum<decltype(EPOLL_CLOEXEC)>;
 using epoll_events_enum = checked_flag_enum<EPOLL_EVENTS>;
