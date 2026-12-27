@@ -15,7 +15,7 @@ using namespace ivl::logger::default_logger;
 #include <ivl/number_theory/util>
 
 int main() {
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::uint32_t             n{cin};
     std::int64_t              k{cin};
     std::vector<std::int64_t> a(n);

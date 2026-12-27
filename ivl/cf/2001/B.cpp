@@ -8,12 +8,12 @@ using Perm = std::vector<uint32_t>;
 
 uint32_t eval(const Perm& perm) {
   Perm inv(perm.size());
-  for (auto idx : std::views::iota(0u, perm.size()))
+  for (auto idx : std::views::indices(perm.size()))
     inv[perm[idx]] = idx;
 
   uint32_t last_pos = 0;
   uint32_t sol      = 0;
-  for (auto idx : std::views::iota(0u, perm.size())) {
+  for (auto idx : std::views::indices(perm.size())) {
     auto pos = inv[idx];
     if (pos < last_pos) ++sol;
     last_pos = pos;
@@ -23,7 +23,7 @@ uint32_t eval(const Perm& perm) {
 
 uint32_t eval2(const Perm& perm) {
   Perm p2(perm.size());
-  for (auto idx : std::views::iota(0u, perm.size()))
+  for (auto idx : std::views::indices(perm.size()))
     p2[idx] = perm.rbegin()[idx];
   return eval(p2);
 }
@@ -38,7 +38,7 @@ void one() {
 
   Perm     perm(n);
   uint32_t a = 0, b = n - 1;
-  for (auto idx : std::views::iota(0u, perm.size())) {
+  for (auto idx : std::views::indices(perm.size())) {
     if (idx % 2 == 0) perm[idx] = a++;
     else perm[idx] = b--;
   }

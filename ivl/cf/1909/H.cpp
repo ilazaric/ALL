@@ -40,7 +40,7 @@ auto dists(std::uint32_t n) {
     Q.pop();
     auto d = dist[p];
 
-    for (auto l : std::views::iota(0_u32, p.size()))
+    for (auto l : std::views::indices(p.size()))
       for (auto r : std::views::iota(l + 1, p.size()))
         if (l % 2 != r % 2) {
           for (auto i = l; i < r; i += 2)
@@ -68,7 +68,7 @@ Perm random_permutation(std::uint32_t n, auto& gen) {
 
 std::uint64_t norm(const Perm& p) {
   std::uint64_t out = 0;
-  for (auto i : std::views::iota(0_u32, p.size()))
+  for (auto i : std::views::indices(p.size()))
     out += i < p[i] ? p[i] - i : i - p[i];
   return out;
 }
@@ -116,7 +116,7 @@ Move greedy(const Perm& p) {
   Move          best_move;
   std::uint64_t best_norm = -1;
   for (auto r : std::views::iota(1_u32, p.size()))
-    for (auto l : std::views::iota(0_u32, r))
+    for (auto l : std::views::indices(r))
       if (l % 2 != r % 2) {
         Move          current_move{l, r};
         std::uint64_t current_norm = Eval(p * current_move);
@@ -144,7 +144,7 @@ std::uint32_t evaluate(Perm p, auto&& strat) {
 
 std::uint64_t norm2(const Perm& p) {
   std::uint64_t out = 0;
-  for (auto i : std::views::iota(0_u32, p.size()))
+  for (auto i : std::views::indices(p.size()))
     out += ((std::int64_t)p[i] - (std::int64_t)i) * ((std::int64_t)p[i] - (std::int64_t)i);
   return out;
 }
@@ -157,7 +157,7 @@ Move delta_greedy(const Perm& p) {
   std::array<std::pair<ET, std::uint32_t>, 2> max_seens{std::pair{0, -2}, std::pair{0, -1}};
   Move                                        best_move{0, 1};
   ET                                          best_eval = Delta(p, 0);
-  for (auto i : std::views::iota(0_u32, p.size() - 1)) {
+  for (auto i : std::views::indices(p.size() - 1)) {
     auto& acc      = accs[i % 2];
     auto& max_seen = max_seens[i % 2];
 
@@ -193,7 +193,7 @@ std::uint32_t d(std::uint32_t a, std::uint32_t b) { return a > b ? a - b : b - a
 
 std::vector<std::uint32_t> fingerprint(const Perm& p) {
   std::vector<std::uint32_t> out(p.size());
-  for (auto i : std::views::iota(0_u32, p.size()))
+  for (auto i : std::views::indices(p.size()))
     out.rbegin()[d(p[i], i)]++;
   return out;
 }
@@ -202,7 +202,7 @@ Move reduce_max_dists_simple(const Perm& p) {
   auto bestf = fingerprint(p);
   Move bestm;
   for (auto r : std::views::iota(1_u32, p.size()))
-    for (auto l : std::views::iota(0_u32, r))
+    for (auto l : std::views::indices(r))
       if (l % 2 != r % 2) {
         Move currm = {l, r};
         auto currf = fingerprint(p * currm);
@@ -217,7 +217,7 @@ Move reduce_max_dists_simple(const Perm& p) {
 Move reduce_max_dists_simple_faster(const Perm& p) {
   auto bestf = fingerprint(p);
   Move bestm;
-  for (auto l : std::views::iota(0_u32, p.size())) {
+  for (auto l : std::views::indices(p.size())) {
     auto currf = fingerprint(p);
     for (auto r : std::views::iota(l + 1, p.size()))
       if (l % 2 != r % 2) {
@@ -385,7 +385,7 @@ Move reduce_max_dists_simple_alt(const Perm& p) {
   Move                     bestm;
 
   std::uint32_t max_dist = 0;
-  for (auto i : std::views::iota(0_u32, p.size()))
+  for (auto i : std::views::indices(p.size()))
     max_dist = std::max(max_dist, d(i, p[i]));
   ++max_dist;
 
@@ -404,12 +404,12 @@ Move reduce_max_dists_simple_alt(const Perm& p) {
       ++get(d(p[r - 1], r));
       ++get(d(p[r], r - 1));
 
-      if (cmp2(std::views::iota(0_u32, max_dist / N + 1), bestf, suffixf) > 0) {
+      if (cmp2(std::views::indices(max_dist / N + 1), bestf, suffixf) > 0) {
         bestf = suffixf;
         bestm = {l, r};
       }
 
-      if (cmp2(std::views::iota(0_u32, max_dist / N + 1), suffixf, {}) > 0) {
+      if (cmp2(std::views::indices(max_dist / N + 1), suffixf, {}) > 0) {
         suffixf = {};
         l       = r + 1;
       }
@@ -427,7 +427,7 @@ Move reduce_max_dists_attempt(const Perm& p) {
   // std::unordered_map<K, V> bestf;
 
   std::uint32_t max_dist = 0;
-  for (auto i : std::views::iota(0_u32, p.size()))
+  for (auto i : std::views::indices(p.size()))
     max_dist = std::max(max_dist, d(i, p[i]));
   ++max_dist;
 
@@ -470,14 +470,14 @@ Move reduce_max_dists_attempt(const Perm& p) {
 
 Move reduce_max_dists(const Perm& p) {
   std::uint32_t max_dist = 0;
-  for (auto i : std::views::iota(0_u32, p.size() - 1))
+  for (auto i : std::views::indices(p.size() - 1))
     max_dist = std::max(max_dist, d(p[i], i));
 
   constexpr std::uint32_t     N = 30;
   std::array<std::int32_t, N> best_count{};
   Move                        best_move;
   std::uint32_t               best_total{};
-  for (auto l : std::views::iota(0_u32, p.size())) {
+  for (auto l : std::views::indices(p.size())) {
     std::array<std::int32_t, N> curr_count{};
     for (auto r : std::views::iota(l + 1, p.size()))
       if (l % 2 != r % 2) {
@@ -514,7 +514,7 @@ Move reduce_max_dists(const Perm& p) {
   auto after  = fingerprint(p * best_move);
   assert(before > after);
 
-  for (auto i : std::views::iota(0_u32, std::min(N, max_dist + 1)))
+  for (auto i : std::views::indices(std::min(N, max_dist + 1)))
     if (-best_count[i] != before.rbegin()[max_dist - i] - after.rbegin()[max_dist - i]) {
       LOG(i, -best_count[i], before.rbegin()[max_dist - i] - after.rbegin()[max_dist - i]);
       exit(0);
@@ -589,7 +589,7 @@ std::vector<Move> partition_parity(const Perm& p) {
 
 int main() {
   if (0) {
-    for (auto n : std::views::iota(0, 20)) {
+    for (auto n : std::views::indices(20)) {
       auto dist = dists(n);
       LOG(n, std::ranges::max(dist | std::views::values));
     }

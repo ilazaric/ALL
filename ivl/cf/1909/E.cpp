@@ -17,7 +17,7 @@ using namespace ivl::logger::default_logger;
 
 int main() {
   std::vector<std::vector<std::uint32_t>> valid_masks(20);
-  for (auto n : std::views::iota(0_u32, valid_masks.size()))
+  for (auto n : std::views::indices(valid_masks.size()))
     for (auto mask : std::views::iota(1_u32, 1_u32 << n)) {
       std::vector<std::uint32_t> divs(n + 1);
       for (auto i : std::views::iota(1_u32, n + 1))
@@ -28,7 +28,7 @@ int main() {
       if (cnt <= n / 5) valid_masks[n].push_back(mask);
     }
 
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::uint32_t                                        n{cin};
     std::vector<std::pair<std::uint32_t, std::uint32_t>> edges{cin};
 
@@ -43,7 +43,7 @@ int main() {
         if ((mask & (1_u32 << (x - 1))) && !(mask & (1_u32 << (y - 1)))) goto label_mask_failure;
 
       std::cout << std::popcount(mask) << std::endl;
-      for (auto i : std::views::iota(0_u32, n))
+      for (auto i : std::views::indices(n))
         if (mask & (1_u32 << i)) std::cout << i + 1 << " ";
       std::cout << std::endl;
       goto label_success;

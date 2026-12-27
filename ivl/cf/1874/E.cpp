@@ -141,7 +141,7 @@ constexpr std::uint32_t NttLen = 1 << 15;
 
 constexpr std::array<std::uint32_t, Primes.size()> Generators = [] {
   std::array<std::uint32_t, Primes.size()> out{};
-  for (auto idx : std::views::iota(0_u32, Primes.size())) {
+  for (auto idx : std::views::indices(Primes.size())) {
     if (Primes[idx] % NttLen != 1) throw "whoops";
 
     for (auto candidate : std::views::iota(2_u32, Primes[idx])) {
@@ -162,7 +162,7 @@ constexpr std::array<std::uint32_t, Primes.size()> Generators = [] {
 
 std::array<std::uint32_t, Primes.size()> GenInverses = [] {
   std::array<std::uint32_t, Primes.size()> out;
-  for (auto idx : std::views::iota(0_u32, Primes.size())) {
+  for (auto idx : std::views::indices(Primes.size())) {
     auto          e = Primes[idx] - 2;
     std::uint64_t a = Generators[idx];
     auto          r = 1_u64;
@@ -189,7 +189,7 @@ using Mint = ivl::nt::MultiMint<Mod>;
 void convert_to_dft(std::span<const Mint, NttLen> in, std::span<FMint, NttLen> out) {
   SCOPE_TIMER;
   std::array<FMint, NttLen> mid;
-  for (auto idx : std::views::iota(0_u32, NttLen))
+  for (auto idx : std::views::indices(NttLen))
     mid[idx] = in[idx][0];
   ivl::algos::fft<FMint>(mid.data(), out.data(), NttLen, Generator);
 }
@@ -208,7 +208,7 @@ void convert_from_dft(std::span<const FMint, NttLen> in, std::span<Mint, NttLen>
   ivl::algos::fft<FMint>(in.data(), mid.data(), NttLen, GenInverse);
   for (auto& el : mid)
     el *= NttLenInverse;
-  for (auto idx : std::views::iota(0_u32, NttLen)) {
+  for (auto idx : std::views::indices(NttLen)) {
     auto gv  = gt.convert_representation(mid[idx].data.data());
     out[idx] = gt.template apply<Mint>(gv);
   }
@@ -218,16 +218,16 @@ int main() {
   constexpr auto MAXN = 200_u32;
 
   std::array<std::array<Mint, MAXN + 1>, MAXN + 1> C{};
-  for (auto a : std::views::iota(0_u32, MAXN + 1))
-    for (auto b : std::views::iota(0_u32, MAXN + 1)) {
+  for (auto a : std::views::indices(MAXN + 1))
+    for (auto b : std::views::indices(MAXN + 1)) {
       if (b == 0 || b == a) C[a][b] = 1;
       else if (b > a) C[a][b] = 0;
       else C[a][b] = C[a - 1][b - 1] + C[a - 1][b];
     }
 
   std::array<std::array<FMint, MAXN + 1>, MAXN + 1> FC;
-  for (auto a : std::views::iota(0_u32, MAXN + 1))
-    for (auto b : std::views::iota(0_u32, MAXN + 1))
+  for (auto a : std::views::indices(MAXN + 1))
+    for (auto b : std::views::indices(MAXN + 1))
       FC[a][b] = C[a][b][0];
 
   std::array<std::array<Mint, NttLen>, MAXN + 1>  genfns{};
@@ -239,8 +239,8 @@ int main() {
   for (auto n : std::views::iota(1_u32, MAXN + 1)) {
     {
       SCOPE_TIMER;
-      for (auto k : std::views::iota(0_u32, n))
-        for (auto idx : std::views::iota(0_u32, NttLen))
+      for (auto k : std::views::indices(n))
+        for (auto idx : std::views::indices(NttLen))
           dfts[n][idx] += dfts[k][idx] * dfts[n - 1 - k][idx]; // * FC[n-1][k];
     }
 
@@ -257,7 +257,7 @@ int main() {
 
     for (auto idx : std::views::iota(n, NttLen) | std::views::reverse)
       genfns[n][idx] = genfns[n][idx - n];
-    for (auto idx : std::views::iota(0_u32, n))
+    for (auto idx : std::views::indices(n))
       genfns[n][idx] = 0;
 
     Mint n_inv = ivl::nt::modular_inverse(n, Mod);

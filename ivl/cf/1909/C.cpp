@@ -13,7 +13,7 @@ using ivl::io::conversion::cin;
 using namespace ivl::logger::default_logger;
 
 int main() {
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::uint32_t              n{cin};
     std::vector<std::uint32_t> l(n), r(n), c(n);
     std::cin >> ivl::io::Elems{l} >> ivl::io::Elems{r} >> ivl::io::Elems{c};

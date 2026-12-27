@@ -52,8 +52,8 @@ Mint magic(std::int32_t full, std::int32_t banned, std::int32_t count) {
   if (count > full) return 0;
 
   Mint out = 0;
-  // for (auto a : std::views::iota(0, count+1))
-  //   for (auto b : std::views::iota(0, count-a+1))
+  // for (auto a : std::views::indices(count+1))
+  //   for (auto b : std::views::indices(count-a+1))
   //     for (auto c : std::views::iota(count-a-b, count-a-b+1)){
   //       // LOG(a,b,c);
   //       out +=
@@ -71,12 +71,12 @@ Mint magic(std::int32_t full, std::int32_t banned, std::int32_t count) {
     (full-a choose banned) (banned choose a) (full-banned choose b) =
    */
 
-  for (auto a : std::views::iota(0, count + 1))
+  for (auto a : std::views::indices(count + 1))
     for (auto b : std::views::iota(count - a, count - a + 1))
       out += choose(full - a, banned) * choose(banned, a) * choose(full - banned, b);
   out *= factorials(banned) * factorials(full - banned) / factorials(full - count);
 
-  // for (auto a : std::views::iota(0, count+1))
+  // for (auto a : std::views::indices(count+1))
   //   for (auto b : std::views::iota(count-a, count-a+1))
   //     // LOG(a,b,c);
   //     out +=
@@ -373,11 +373,11 @@ Mint magic(std::int32_t full, std::int32_t banned, std::int32_t count) {
 }
 
 int main() {
-  // for (auto c : std::views::iota(0, 20))
+  // for (auto c : std::views::indices(20))
   //   LOG(c, (std::uint32_t)magic(5, 2, c));
   // exit(0);
 
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::vector<std::int32_t> a{cin};
     // if (ti != 3) continue;
     std::uint32_t n = a.size();

@@ -11,7 +11,7 @@ uint32_t query(uint32_t a, uint32_t b) {
 
 void answer(const auto& edges) {
   std::cout << "!";
-  for (auto idx : std::views::iota(0u, edges.size()))
+  for (auto idx : std::views::indices(edges.size()))
     for (auto el : edges[idx])
       std::cout << " " << idx + 1 << " " << el + 1;
   std::cout << std::endl;

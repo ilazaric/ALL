@@ -11,7 +11,7 @@ using ivl::io::conversion::cin;
 using namespace ivl::logger::default_logger;
 
 int main() {
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::vector<std::pair<int, int>> pts{cin};
     int                              count = 0;
     count += std::ranges::min(pts, std::ranges::less{}, &std::pair<int, int>::first).first < 0;

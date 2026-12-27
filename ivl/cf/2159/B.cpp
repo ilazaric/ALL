@@ -10,7 +10,7 @@
 using ivl::io::conversion::cin;
 
 int main() {
-  for (auto _ : std::views::iota(0ULL, size_t{cin})) {
+  for (auto _ : std::views::indices(size_t{cin})) {
     uint32_t n{cin};
     uint32_t m{cin};
     auto     grid   = std::vector(n, std::vector(m, '0'));
@@ -27,8 +27,8 @@ int main() {
     auto transpose = [&] {
       auto flip = [&](auto& vec) {
         auto vec2 = std::vector(m, std::vector(n, vec[0][0]));
-        for (auto i : std::views::iota(0U, n))
-          for (auto j : std::views::iota(0U, m))
+        for (auto i : std::views::indices(n))
+          for (auto j : std::views::indices(m))
             vec2[j][i] = vec[i][j];
         vec = vec2;
       };
@@ -37,9 +37,9 @@ int main() {
       std::swap(n, m);
     };
 
-    for (auto i : std::views::iota(0U, n)) {
+    for (auto i : std::views::indices(n)) {
       std::string row{cin};
-      for (auto j : std::views::iota(0U, m))
+      for (auto j : std::views::indices(m))
         grid[i][j] = row[j];
     }
 
@@ -51,10 +51,10 @@ int main() {
 
     auto last_seen = std::vector(m, std::vector(m, (uint32_t)-1));
     auto rectangles = std::vector(n, std::tuple<uint32_t, uint32_t, uint32_t>{});
-    for (auto i : std::views::iota(0U, n)) {
-      for (auto hi : std::views::iota(0U, m))
+    for (auto i : std::views::indices(n)) {
+      for (auto hi : std::views::indices(m))
         if (grid[i][hi] == '1')
-          for (auto lo : std::views::iota(0U, hi))
+          for (auto lo : std::views::indices(hi))
             if (grid[i][lo] == '1') {
               ivl::util::scope_exit _{[&] { last_seen[lo][hi] = i; }};
               if (last_seen[lo][hi] != (uint32_t)-1) {

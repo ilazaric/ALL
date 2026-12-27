@@ -119,7 +119,7 @@ int main() {
 #define Frac double
 #if 0
   { std::vector<Frac> probs;
-    for (auto rep : std::views::iota(0, 5)){
+    for (auto rep : std::views::indices(5)){
       std::vector<Frac> nprobs(probs.size()+2);
       nprobs[0] = Frac{1}/Frac{(std::int64_t)nprobs.size()};
       for (auto dropped : std::views::iota(1_u32, nprobs.size()))
@@ -154,7 +154,7 @@ int main() {
 
   // return 0;
 
-  for (auto ti : std::views::iota(0_u32, std::uint32_t{cin})) {
+  for (auto ti : std::views::indices(std::uint32_t{cin})) {
     std::uint32_t                                        n{cin};
     std::vector<std::pair<std::uint32_t, std::uint32_t>> edges{cin};
 
@@ -169,7 +169,7 @@ int main() {
       return indices | std::views::transform([&elems](auto&& idx) { return elems[idx]; });
     };
 
-    for (auto idx : std::views::iota(0_u32, n - 1) | std::views::reverse) {
+    for (auto idx : std::views::indices(n - 1) | std::views::reverse) {
       if (outs[idx].empty()) {
         probs[idx] = 0.0;
         continue;

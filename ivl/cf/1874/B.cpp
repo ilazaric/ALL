@@ -16,7 +16,7 @@ using namespace ivl::logger::default_logger;
 int main() {
   std::ios_base::sync_with_stdio(false);
 
-  for (auto ti : std::views::iota(0_u32, std::uint32_t{cin})) {
+  for (auto ti : std::views::indices(std::uint32_t{cin})) {
     std::uint32_t a{cin}, b{cin}, c{cin}, d{cin}, m{cin};
 
     {
@@ -70,7 +70,7 @@ int main() {
       std::array<std::uint32_t, 8> values;
       constexpr std::uint32_t      dead_value = -1;
       values.fill(dead_value);
-      for (auto idx : std::views::iota(0_u32, 8_u32)) {
+      for (auto idx : std::views::indices(8_u32)) {
         bool          xbit  = ((x >> idx) & 1);
         bool          ybit  = ((y >> idx) & 1);
         bool          cbit  = ((c >> idx) & 1);

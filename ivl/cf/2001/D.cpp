@@ -25,7 +25,7 @@ void one() {
   {
     suffix_uniq_cnts[n] = 0;
     std::vector<bool> seen(n + 1, false);
-    for (auto idx : std::views::iota(0u, n) | std::views::reverse) {
+    for (auto idx : std::views::indices(n) | std::views::reverse) {
       suffix_uniq_cnts[idx] = suffix_uniq_cnts[idx + 1] + (seen[a[idx]] ? 0 : 1);
       seen[a[idx]]          = true;
     }
@@ -38,14 +38,14 @@ void one() {
 
   std::set<std::pair<uint32_t, uint32_t>> last_locs;
   std::vector<std::vector<uint32_t>>      locs(n + 1);
-  for (auto idx : std::views::iota(0u, n))
+  for (auto idx : std::views::indices(n))
     locs[a[idx]].push_back(idx);
-  for (auto idx : std::views::iota(0u, n + 1))
+  for (auto idx : std::views::indices(n + 1))
     if (!locs[idx].empty()) last_locs.insert({locs[idx].back(), idx});
 
   uint32_t              lo = 0;
   std::vector<uint32_t> ans;
-  for (auto bla : std::views::iota(0u, target_len)) {
+  for (auto bla : std::views::indices(target_len)) {
     while (true) {
       auto cand = bla % 2 ? tur.find(lo, n, [&](Node node) { return node.mini < a[lo]; })
                           : tur.find(lo, n, [&](Node node) { return node.maks > a[lo]; });

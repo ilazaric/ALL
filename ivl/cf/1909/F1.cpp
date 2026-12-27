@@ -22,7 +22,7 @@ constexpr std::uint32_t Mod = 998'244'353;
 using Mint                  = ivl::nt::MultiMint<Mod>;
 
 int main() {
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::vector<std::uint32_t> a{cin};
     std::uint32_t              n = a.size();
     a.insert(a.begin(), 0);
@@ -31,7 +31,7 @@ int main() {
 
     {
       Mint out = 1;
-      for (auto i : std::views::iota(0_u32, n)) {
+      for (auto i : std::views::indices(n)) {
         switch (a[i + 1] - a[i]) {
         case 0:
           break;

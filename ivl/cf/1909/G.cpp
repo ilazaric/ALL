@@ -79,12 +79,12 @@ int main() {
 
   std::vector<Mint> shashes(s.size() + 1);
   shashes[0] = 0;
-  for (auto i : std::views::iota(0_u32, s.size()))
+  for (auto i : std::views::indices(s.size()))
     shashes[i + 1] = shashes[i] * P + (unsigned char)s[i];
 
   std::vector<Mint> Ppows(t.size() + 1);
   Ppows[0] = 1;
-  for (auto i : std::views::iota(0_u32, t.size()))
+  for (auto i : std::views::indices(t.size()))
     Ppows[i + 1] = Ppows[i] * P;
 
   auto shash = [&](std::uint32_t lo, std::uint32_t hi) { return shashes[hi] - shashes[lo] * Ppows[hi - lo]; };

@@ -14,7 +14,7 @@ using ivl::io::conversion::cin;
 using namespace ivl::logger::default_logger;
 
 int main() {
-  for (auto ti : std::views::iota(0, (int)cin)) {
+  for (auto ti : std::views::indices((int)cin)) {
     std::valarray<std::uint64_t> data{cin};
     std::ranges::sort(data);
     std::valarray<std::uint64_t> lo{data[std::slice(1, data.size(), 1)]};
