@@ -1,3 +1,4 @@
+#include <ivl/logger>
 #include "splay_tree"
 
 struct S {
@@ -41,8 +42,7 @@ int main() {
   // s.insert(0);
   // // s.debug_print_shape();
 
-  for (int i = 0; i < 1000000; ++i)
-    s.insert((rand() % 100000));
+  for (int i = 0; i < 1000000; ++i) s.insert((rand() % 100000));
 
   LOG(s.max_depth());
 
