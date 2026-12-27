@@ -185,7 +185,7 @@ namespace ivl::langs::tiny {
       if (isdigit(file[0])) {
         out.emplace_back(number_start{});
         while (!file.empty() && isdigit(file[0])) {
-          static constexpr auto rg = std::views::iota(0, 9 + 1);
+          static constexpr auto rg = std::views::indices(9 + 1);
           static_assert(std::ranges::size(rg) == 10);
           template for (constexpr auto c : rg) {
             if (file[0] - '0' == c) {

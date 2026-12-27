@@ -22,7 +22,7 @@ void test() {
 
   std::vector<std::pair<std::uint32_t, std::uint32_t>> data;
   std::uniform_int_distribution<std::uint32_t>         dist(0_u32, std::numeric_limits<std::uint32_t>::max());
-  for (auto idx : std::views::iota(0, 100)) {
+  for (auto idx : std::views::indices(100)) {
     data.emplace_back(dist(gen), dist(gen));
   }
 
@@ -53,7 +53,7 @@ void test() {
 }
 
 int main() {
-  for (auto rep : std::views::iota(0, 100))
+  for (auto rep : std::views::indices(100))
     test();
 
   return 0;

@@ -19,16 +19,16 @@ namespace v1 {
   std::array<std::array<int, 4>, 4> col_signs{+1, +1, +1, -1, +1, +1, -1, -1, +1, -1, -1, +1, +1, +1, +1, +1};
 
   bool test_validity() {
-    for (auto row : std::views::iota(0, 4)) {
+    for (auto row : std::views::indices(4)) {
       int acc = 0;
-      for (auto col : std::views::iota(0, 4))
+      for (auto col : std::views::indices(4))
         acc += row_signs[row][col] * matrix[row][col];
       if (acc != row_target[row]) return false;
     }
 
-    for (auto col : std::views::iota(0, 4)) {
+    for (auto col : std::views::indices(4)) {
       int acc = 0;
-      for (auto row : std::views::iota(0, 4))
+      for (auto row : std::views::indices(4))
         acc += col_signs[col][row] * matrix[row][col];
       if (acc != col_target[col]) return false;
     }
@@ -55,7 +55,7 @@ namespace v1 {
 
     if (row != 0 && col == 0) {
       int acc = 0;
-      for (auto idx : std::views::iota(0, 4))
+      for (auto idx : std::views::indices(4))
         acc += row_signs[row - 1][idx] * matrix[row - 1][idx];
       if (acc != row_target[row - 1]) return;
     }
@@ -104,14 +104,14 @@ namespace v2 {
 
   int last_row_cell() {
     int acc = 0;
-    for (auto idx : std::views::iota(0, 3))
+    for (auto idx : std::views::indices(3))
       acc += v1::row_signs[row][idx] * v1::matrix[row][idx];
     return v1::row_signs[row][3] * (v1::row_target[row] - acc);
   }
 
   int last_col_cell() {
     int acc = 0;
-    for (auto idx : std::views::iota(0, 3))
+    for (auto idx : std::views::indices(3))
       acc += v1::col_signs[col][idx] * v1::matrix[idx][col];
     return v1::col_signs[col][3] * (v1::col_target[col] - acc);
   }
@@ -168,7 +168,7 @@ namespace v2 {
       return;
     }
 
-    for (auto idx : std::views::iota(0, 16))
+    for (auto idx : std::views::indices(16))
       if (mask & (1 << idx)) {
         v1::matrix[row][col] = idx + 1;
         mask ^= (1 << idx);

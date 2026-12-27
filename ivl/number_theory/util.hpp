@@ -28,7 +28,7 @@ namespace ivl::nt {
     if (e == 0) return T{1};
     // trying something new
     T r{a};
-    for (auto idx : std::views::iota(0, 63 - std::countl_zero(e)) | std::views::reverse) {
+    for (auto idx : std::views::indices(63 - std::countl_zero(e)) | std::views::reverse) {
       r = mul(r, r);
       if (e & (1 << idx)) r = mul(r, a);
     }

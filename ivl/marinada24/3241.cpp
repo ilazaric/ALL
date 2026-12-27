@@ -15,7 +15,7 @@ State chase() {
   State  a{1, -1, 0, 1};
   double anneal = 0.95;
   double last   = eval(a);
-  for (auto _ : std::views::iota(0, 5000)) {
+  for (auto _ : std::views::indices(5000)) {
     for (auto& x : a) {
       auto e1 = last;
       x += anneal;

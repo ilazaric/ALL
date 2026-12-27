@@ -86,14 +86,14 @@ int main(int argc, char* argv[]) {
 
   IdiotSplay<int> tree;
   assert(tree.test());
-  for (auto i : std::views::iota(0, len))
+  for (auto i : std::views::indices(len))
     tree.insert(i);
 
-  for (auto i : std::views::iota(0, len))
+  for (auto i : std::views::indices(len))
     tree.insert(i);
-  for (auto i : std::views::iota(0, len) | std::views::reverse)
+  for (auto i : std::views::indices(len) | std::views::reverse)
     tree.insert(i);
-  for (auto i : std::views::iota(0, len))
+  for (auto i : std::views::indices(len))
     tree.insert(0), tree.insert(len - 1);
 
   LOG(tree.depth());

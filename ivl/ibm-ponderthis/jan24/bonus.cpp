@@ -16,7 +16,7 @@ constexpr std::array<std::array<int, 4>, 4> col_signs{+1, +1, +1, -1, +1, +1, -1
 int row_flip_sum(const std::array<int, 16>& matrix, std::uint32_t row, std::uint32_t mask) {
   mask *= 2;
   int acc = 0;
-  for (auto col : std::views::iota(0, 4))
+  for (auto col : std::views::indices(4))
     acc += matrix[row * 4 + col] * row_signs[row][col] * ((mask & (1 << col)) ? -1 : +1);
   return acc;
 }
@@ -24,7 +24,7 @@ int row_flip_sum(const std::array<int, 16>& matrix, std::uint32_t row, std::uint
 int col_flip_sum(std::array<int, 16>& matrix, std::uint32_t col, std::uint32_t mask) {
   mask *= 2;
   int acc = 0;
-  for (auto row : std::views::iota(0, 4))
+  for (auto row : std::views::indices(4))
     acc += matrix[row * 4 + col] * col_signs[col][row] * ((mask & (1 << row)) ? -1 : +1);
   return acc;
 }
@@ -48,7 +48,7 @@ int main() {
   for (auto& left : solutions)
     for (auto& right : solutions)
       if (left[0] < right[0]) {
-        for (auto idx : std::views::iota(0, 16))
+        for (auto idx : std::views::indices(16))
           if (left[idx] == right[idx]) goto skip;
 
         {
@@ -56,7 +56,7 @@ int main() {
           std::uint32_t total_mask    = 0;
           auto          get_row_index = [](std::uint32_t row, std::uint32_t pos) { return row * 7 + pos; };
           auto          get_col_index = [](std::uint32_t col, std::uint32_t pos) { return 3 + 7 * pos + col; };
-          for (auto idx : std::views::iota(0, 4)) {
+          for (auto idx : std::views::indices(4)) {
             std::uint32_t row_mask = 0;
             std::uint32_t col_mask = 0;
             for (auto mask : std::views::iota(0u, 1u << 3)) {
