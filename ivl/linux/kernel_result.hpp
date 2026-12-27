@@ -1,8 +1,8 @@
 #pragma once
 
-#include <ivl/utility>
-
 #include <ivl/linux/raw_syscalls>
+#include <ivl/utility>
+#include <limits>
 
 namespace ivl::linux {
 
@@ -13,95 +13,18 @@ namespace ivl::linux {
   (if anything else shows up it's a kernel bug)
  */
 
-namespace kernel_result_detail {
-  template <typename T, size_t N>
-  struct wrapper;
+// TODO: MAX_ERRNO not exposed in anything on system, figure out something via submodule
+// static_assert(MAX_ERRNO >= std::numeric_limits<int16_t>::min());
 
-  template <typename T>
-  struct wrapper<T, 0> {
-    T payload;
-
-    explicit wrapper(auto&&... args) : payload(FWD(args)...) {}
-
-    T& get() & { return payload; }
-    const T& get() const& { return payload; }
-    T&& get() && { return std::move(payload); }
-    const T&& get() const&& { return std::move(payload); }
-  };
-
-  template <typename T, size_t N>
-    requires(N != 0)
-  struct wrapper<T, N> {
-    wrapper<T, N - 1> payload;
-
-    explicit wrapper(auto&&... args) : payload(FWD(args)...) {}
-
-    T& get() & { return payload.get(); }
-    const T& get() const& { return payload.get(); }
-    T&& get() && { return std::move(payload).get(); }
-    const T&& get() const&& { return std::move(payload).get(); }
-  };
-
-  template <typename A, typename B>
-  struct try_align;
-
-#define _(N, M)                                                                                                        \
-  template <typename A, typename B>                                                                                    \
-    requires std::is_layout_compatible_v<wrapper<A, N>, wrapper<B, M>>                                                 \
-  struct try_align<A, B> {                                                                                             \
-    using left_wrapper = wrapper<A, N>;                                                                                \
-    using right_wrapper = wrapper<B, M>;                                                                               \
-  }
-
-  _(1, 1);
-  _(1, 2);
-  _(1, 3);
-  _(1, 4);
-  _(1, 5);
-  _(2, 1);
-  _(3, 1);
-  _(4, 1);
-  _(5, 1);
-
-#undef _
-
-  // template <typename A, typename B>
-  // struct try_align {
-  //   static_assert(std::is_standard_layout_v<A>);
-  //   static_assert(std::is_standard_layout_v<B>);
-  //   static_assert(sizeof(A) == sizeof(B));
-  //   using
-  // };
-
-  // struct try_align {
-  //   using left_wrapper;
-  //   using right_wrapper;
-  // };
-} // namespace kernel_result_detail
-
-template <size_t width>
-  requires(width == 2 || width == 4 || width == 8)
-struct syscall_error {
-  std::conditional_t<width == 2, int16_t, std::conditional_t<width == 4, int32_t, int64_t>> value;
-};
-
-// TODO: this should work with more standard-layout stuff, like long, and {{long}, whatever}
-// works with long now, and {{{long}}}
-// can be improved with reflection
-template <typename T>
-  requires std::is_standard_layout_v<T> // && std::is_layout_compatible_v<T, syscall_error<sizeof(T)>>
+// Assumes a valid T will have non-negative first char.
+template<typename T>
 struct [[nodiscard]] or_syscall_error {
-  using error_type = syscall_error<sizeof(T)>;
-  using left_wrapper = kernel_result_detail::try_align<T, error_type>::left_wrapper;
-  using right_wrapper = kernel_result_detail::try_align<T, error_type>::right_wrapper;
-  static_assert(std::is_layout_compatible_v<left_wrapper, right_wrapper>);
-
   union {
-    right_wrapper error;
-    left_wrapper success;
+    int16_t error;
+    T success;
   };
 
-  explicit or_syscall_error(long value) {
+  explicit or_syscall_error(long value) pre(value >= std::numeric_limits<int16_t>::min()) {
     if (value < 0) std::construct_at(&error, value);
     else std::construct_at(&success, value);
   }
@@ -121,8 +44,8 @@ struct [[nodiscard]] or_syscall_error {
 
   or_syscall_error() = delete;
 
-  bool is_error() const noexcept { return error.get().value < 0; }
-  bool is_success() const noexcept { return error.get().value >= 0; }
+  bool is_error() const noexcept { return *reinterpret_cast<const signed char*>(this) < 0; }
+  bool is_success() const noexcept { return *reinterpret_cast<const signed char*>(this) >= 0; }
 
   // unwrap, TODO understand unwinding
 
@@ -131,42 +54,20 @@ struct [[nodiscard]] or_syscall_error {
       ivl::linux::raw_syscalls::exit_group(1);
       std::unreachable();
     }
-    return FWD(self).success.get();
+    return FWD(self).success;
   }
 
-  decltype(auto) with(auto&& callable) & {
-    return is_success() ? FWD(callable)(success.get()) : FWD(callable)(error.get());
-  }
-  decltype(auto) with(auto&& callable) const& {
-    return is_success() ? FWD(callable)(success.get()) : FWD(callable)(error.get());
-  }
-  decltype(auto) with(auto&& callable) && {
-    return is_success() ? FWD(callable)(std::move(success.get())) : FWD(callable)(std::move(error.get()));
-  }
-  decltype(auto) with(auto&& callable) const&& {
-    return is_success() ? FWD(callable)(std::move(success.get())) : FWD(callable)(std::move(error.get()));
+  decltype(auto) with(this auto&& self, auto&& callable) {
+    return self.is_success() ? FWD(callable)(FWD(self).success) : FWD(callable)(FWD(self).error);
   }
 
-  void with_success(auto&& callable) & {
-    if (is_error()) return;
-    FWD(callable)(success.get());
-  }
-  void with_success(auto&& callable) const& {
-    if (is_error()) return;
-    FWD(callable)(success.get());
-  }
-  void with_success(auto&& callable) && {
-    if (is_error()) return;
-    FWD(callable)(std::move(success.get()));
-  }
-  void with_success(auto&& callable) const&& {
-    if (is_error()) return;
-    FWD(callable)(std::move(success.get()));
+  void with_success(this auto&& self, auto&& callable) {
+    if (self.is_success()) FWD(callable)(FWD(self).success);
   }
 
-  ~or_syscall_error() noexcept(noexcept(success.~left_wrapper())) {
+  ~or_syscall_error() noexcept(noexcept(success.~T())) {
     if (is_success()) {
-      success.~left_wrapper();
+      success.~T();
     }
   }
 };
