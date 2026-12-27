@@ -20,7 +20,7 @@ int main(int argc, const char* const* argv) try {
   implicit_parse(args);
   if (!help()) return main2(args);
   std::println("Options:");
-  template for (constexpr size_t index : std::views::iota(0ULL, implicit_size())) {
+  template for (constexpr size_t index : std::views::indices(implicit_size())) {
     static constexpr auto node = implicit_fetch(index);
     auto msg = define_static_string(std::format("  --{}: {}", node.name(), display_string_of(node.type)));
     std::println("{}", msg);
