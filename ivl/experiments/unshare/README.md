@@ -7,7 +7,7 @@ write(3, "0 1000 1", 8)         = 8
 
 vs manual:
 ```
-openat(AT_FDCWD, "/proc/self/uid_map", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+openat(AT_FDCWD, "/proc/self/uid_map", O_WRONLY|O_CREAT|O_TRUNC, 0o666) = 3
 fcntl(1, F_GETFD)               = 0
 fcntl(1, F_DUPFD, 10)           = 10
 fcntl(1, F_GETFD)               = 0
