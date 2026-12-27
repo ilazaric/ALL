@@ -123,7 +123,7 @@ namespace ivl::logger {
 
   // a std::source_location that can be passed via template args
   template <
-    std::uint_least32_t linet, // std::uint_least32_t columnt,
+    uint_least32_t linet, // uint_least32_t columnt,
     util::fixed_string file_namet, util::fixed_string function_namet>
   struct fixed_source_location {
     inline constexpr static auto line = linet;

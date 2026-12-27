@@ -18,7 +18,7 @@
 namespace ivl::alloc {
 
   // pretty sure this should only be used with static storage duration
-  template <std::uintptr_t Location, size_t Size = (1ULL << 32)>
+  template <uintptr_t Location, size_t Size = (1ULL << 32)>
   struct MmapFixedStorage {
     MmapFixedStorage() {
       fprintf(stderr, "IVL: MMAPING...\n");
@@ -58,7 +58,7 @@ namespace ivl::alloc {
         0, 0, 0, reinterpret_cast<LPVOID>(Location)
       );
       assert(ret);
-      assert(reinterpret_cast<std::uintptr_t>(ret) == Location);
+      assert(reinterpret_cast<uintptr_t>(ret) == Location);
 #endif
     }
 

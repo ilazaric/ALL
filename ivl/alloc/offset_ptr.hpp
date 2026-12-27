@@ -6,7 +6,7 @@
 
 namespace ivl::alloc {
 
-  template <typename T, std::uintptr_t Offset, typename OffsetType = uint32_t>
+  template <typename T, uintptr_t Offset, typename OffsetType = uint32_t>
   struct offset_ptr {
   private:
     OffsetType offset;
@@ -85,7 +85,7 @@ namespace ivl::alloc {
     reference operator*() const
       requires(!std::is_void_v<element_type>)
     {
-      std::uintptr_t intptr  = static_cast<std::uintptr_t>(offset) + Offset;
+      uintptr_t intptr  = static_cast<uintptr_t>(offset) + Offset;
       void*          voidptr = reinterpret_cast<void*>(intptr);
       T*             ptr     = static_cast<T*>(voidptr);
       // TODO: check if good
@@ -197,7 +197,7 @@ namespace ivl::alloc {
     static offset_ptr pointer_to(element_type& el)
       requires(!std::is_void_v<element_type>)
     {
-      return offset_ptr(reinterpret_cast<std::uintptr_t>(&el) - Offset);
+      return offset_ptr(reinterpret_cast<uintptr_t>(&el) - Offset);
     }
   };
 

@@ -74,7 +74,7 @@ struct IdiotSplay : ivl::trees::SkeletonTree<V> {
 
 // template<>
 // struct ivl::trees::storage_location<ivl::trees::SkeletonNode<int>> {
-//   static constexpr std::uintptr_t value = 0x0000'1030'0000'0000ULL;
+//   static constexpr uintptr_t value = 0x0000'1030'0000'0000ULL;
 // };
 
 static_assert(sizeof(IdiotSplay<int>) == 4);

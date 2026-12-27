@@ -43,9 +43,9 @@ namespace ivl::alloc {
       using iterator_concept  = std::contiguous_iterator_tag;
 
       static Pointer pointer_to(reference r) {
-        auto    ri = reinterpret_cast<std::uintptr_t>(&r);
+        auto    ri = reinterpret_cast<uintptr_t>(&r);
         Pointer out{};
-        auto    zi = reinterpret_cast<std::uintptr_t>(Traits::storage.data());
+        auto    zi = reinterpret_cast<uintptr_t>(Traits::storage.data());
         contract_assert(
           ri >= zi && ri < zi + Traits::storage.size() && "bad reference, not from our alloc", zi, ri,
           zi + Traits::storage.size(), &r
