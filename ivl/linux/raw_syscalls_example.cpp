@@ -72,7 +72,7 @@ extern "C" [[noreturn]] void _start() {
   //   auto  rem       = sizeof(msg) - 1;
   //   int   exit_code = 0;
   //   {
-  //     auto fd = ivl::linux::open("dump", O_WRONLY | O_CREAT, 0644);
+  //     auto fd = ivl::linux::open("dump", O_WRONLY | O_CREAT, 0o644);
   //     if (fd.is_error()) {
   //       exit_code = 1;
   //       goto end;

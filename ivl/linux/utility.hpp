@@ -51,14 +51,14 @@ inline void write_file_slow(file_descriptor fd, std::string_view payload) {
   }
 }
 // TODO: change arg into null-terminated-string-view
-inline void write_file_slow(const char* path, std::string_view payload, mode_t mode = 0644) {
+inline void write_file_slow(const char* path, std::string_view payload, mode_t mode = 0o644) {
   owned_file_descriptor fd{throwing_syscalls::open(path, O_WRONLY | O_CREAT | O_TRUNC, mode)};
   return write_file_slow(fd, payload);
 }
-inline void write_file_slow(const std::string& path, std::string_view payload, mode_t mode = 0644) {
+inline void write_file_slow(const std::string& path, std::string_view payload, mode_t mode = 0o644) {
   return write_file_slow(path.c_str(), payload, mode);
 }
-inline void write_file_slow(const std::filesystem::path& path, std::string_view payload, mode_t mode = 0644) {
+inline void write_file_slow(const std::filesystem::path& path, std::string_view payload, mode_t mode = 0o644) {
   return write_file_slow(path.native(), payload, mode);
 }
 

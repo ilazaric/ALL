@@ -16,8 +16,8 @@ namespace ivl {
 namespace detail {
   void ro_bind(const std::filesystem::path& in, const std::filesystem::path& out) {
     create_directories(out.parent_path());
-    if (!is_directory(in)) linux::terminate_syscalls::close(linux::terminate_syscalls::creat(out.c_str(), 0555));
-    else linux::terminate_syscalls::mkdir(out.c_str(), 0555);
+    if (!is_directory(in)) linux::terminate_syscalls::close(linux::terminate_syscalls::creat(out.c_str(), 0o555));
+    else linux::terminate_syscalls::mkdir(out.c_str(), 0o555);
     // This seems to mimick symlinks better.
     // TODO: add tests that confirm this stuff.
     auto srcfd = linux::terminate_syscalls::open_tree(
@@ -98,7 +98,7 @@ safe_process safe_start(
     if (fd < 0) break;
     linux::terminate_syscalls::close(fd);
   }
-  linux::terminate_syscalls::mkdirat(parent_cgroup_fd, child_cgroup_name.c_str(), 0777);
+  linux::terminate_syscalls::mkdirat(parent_cgroup_fd, child_cgroup_name.c_str(), 0o777);
   auto cgroup_fd = linux::terminate_syscalls::openat(
     parent_cgroup_fd, child_cgroup_name.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0
   );
@@ -139,11 +139,11 @@ safe_process safe_start(
     linux::terminate_syscalls::chroot(root.c_str());
     if (detach_stdout)
       stdoutfd = ivl::linux::owned_file_descriptor{
-        (int)linux::terminate_syscalls::open("/stdout", O_CREAT | O_TRUNC | O_RDWR, 0444)
+        (int)linux::terminate_syscalls::open("/stdout", O_CREAT | O_TRUNC | O_RDWR, 0o444)
       };
     if (detach_stderr)
       stderrfd = ivl::linux::owned_file_descriptor{
-        (int)linux::terminate_syscalls::open("/stderr", O_CREAT | O_TRUNC | O_RDWR, 0444)
+        (int)linux::terminate_syscalls::open("/stderr", O_CREAT | O_TRUNC | O_RDWR, 0o444)
       };
     linux::terminate_syscalls::unshare(CLONE_FILES);
     if (detach_stdin) linux::terminate_syscalls::close(0);
@@ -159,7 +159,7 @@ safe_process safe_start(
     }
 
     linux::terminate_syscalls::chroot("/root");
-    linux::terminate_syscalls::mkdir("/tmp", 0777);
+    linux::terminate_syscalls::mkdir("/tmp", 0o777);
     linux::terminate_syscalls::chdir(wd.c_str());
   });
 
