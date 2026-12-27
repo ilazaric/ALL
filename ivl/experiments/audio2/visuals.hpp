@@ -183,7 +183,7 @@ struct freq_plot : plot {
 
 void stft_visualise(std::span<const double> input, double sample_rate) {
   contract_assert(!input.empty());
-  std::vector<size_t> indices(std::from_range, std::views::iota(0ull, input.size()));
+  std::vector<size_t> indices(std::from_range, std::views::indices(input.size()));
   std::ranges::sort(indices, std::ranges::greater{}, [&](size_t i) { return input[i]; });
   for (size_t i = 0; i < indices.size() && i < 200; ++i) {
     LOG(i, indices[i], input[indices[i]]);

@@ -53,7 +53,7 @@ int main() {
     }
 
     std::size_t last_begin = -1;
-    for (auto idx : std::views::iota(0ull, words.size())) {
+    for (auto idx : std::views::indices(words.size())) {
       auto lo = words[idx].find('{');
       auto hi = words[idx].find('}');
       if (lo == std::string_view::npos) continue;

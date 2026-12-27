@@ -28,7 +28,7 @@ struct grundifier {
     for (auto mg : moves_grundys)
       if (mg < mex.size()) mex[mg] = 1;
 
-    for (size_t idx : std::views::iota(0ull, mex.size()))
+    for (size_t idx : std::views::indices(mex.size()))
       if (mex[idx] == 0) {
         cache.emplace(g, idx);
         return idx;

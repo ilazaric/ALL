@@ -79,7 +79,7 @@ namespace ivl::graphs {
 
     Engine engine(G);
 
-    for (auto node : std::views::iota(0_u32, G.node_count()))
+    for (auto node : std::views::indices(G.node_count()))
       if (engine.states[node].color == Engine::Color::not_visited) engine.process(node);
 
     return engine.partition;

@@ -60,7 +60,7 @@ namespace v1 {
       if (acc != row_target[row - 1]) return;
     }
 
-    for (auto idx : std::views::iota(0u, stack.size())) {
+    for (auto idx : std::views::indices(stack.size())) {
       auto curr = stack[idx];
       std::swap(stack[idx], stack.back());
       stack.pop_back();

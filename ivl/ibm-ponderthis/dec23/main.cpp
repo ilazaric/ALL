@@ -184,7 +184,7 @@ int main() {
     constexpr auto joblen   = len / jobcount;
 
     std::vector<std::thread> jobs;
-    for (auto idx : std::views::iota(0_u32, jobcount))
+    for (auto idx : std::views::indices(jobcount))
       jobs.emplace_back([idx]() {
         auto          count = 0_u32;
         auto          perc  = 0_u32;

@@ -125,17 +125,17 @@ namespace ivl::nt {
         mods.push_back(mod);
 
       invs.resize(arg.size());
-      for (auto i : std::views::iota(0_u32, arg.size()))
-        for (auto j : std::views::iota(0_u32, i))
+      for (auto i : std::views::indices(arg.size()))
+        for (auto j : std::views::indices(i))
           invs[i].push_back(modular_inverse(arg[j], arg[i]));
     }
 
     GarnerVector convert_representation(const std::uint32_t* in) const {
       GarnerVector out(mods.size());
 
-      for (auto i : std::views::iota(0_u32, mods.size())) {
+      for (auto i : std::views::indices(mods.size())) {
         std::uint64_t val = in[i];
-        for (auto j : std::views::iota(0_u32, i))
+        for (auto j : std::views::indices(i))
           val = (val - out[j] + mods[i]) * invs[i][j] % mods[i];
         out[i] = (std::uint32_t)val;
       }
@@ -146,7 +146,7 @@ namespace ivl::nt {
     template <typename T>
     void apply_inplace(const GarnerVector& gv, T& out) const {
       out += gv.back();
-      for (auto idx : std::views::iota(0_u32, gv.size() - 1) | std::views::reverse) {
+      for (auto idx : std::views::indices(gv.size() - 1) | std::views::reverse) {
         out *= mods[idx];
         out += gv[idx];
       }
@@ -163,9 +163,9 @@ namespace ivl::nt {
   // std::vector<std::uint32_t> garner(const std::uint32_t* in, const GarnerStuff& gs){
   //   std::vector<std::uint32_t> out(gs.mods.size());
 
-  //   for (auto i : std::views::iota(0_u32, gs.mods.size())){
+  //   for (auto i : std::views::indices(gs.mods.size())){
   //     std::uint64_t val = in[i];
-  //     for (auto j : std::views::iota(0_u32, i))
+  //     for (auto j : std::views::indices(i))
   //       val = (val - out[j] + gs.mods[i]) * gs.invs[i][j] % gs.mods[i];
   //     out[i] = (std::uint32_t)val;
   //   }
@@ -176,7 +176,7 @@ namespace ivl::nt {
   // template<typename T>
   // T garner_apply(const std::vector<std::uint32_t>& g, const GarnerStuff& gs){
   //   T out{g.back()};
-  //   for (auto idx : std::views::iota(0_u32, g.size()-1) | std::views::reverse)
+  //   for (auto idx : std::views::indices(g.size()-1) | std::views::reverse)
   //     out = out * gs.mods[idx] + g[idx];
   //   return out;
   // }

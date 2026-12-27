@@ -6,10 +6,10 @@
 double eval(const std::vector<double>& a) {
   double bla  = 0;
   double truc = 0;
-  for (auto i : std::views::iota(0u, a.size()))
-    for (auto j : std::views::iota(0u, a.size()))
+  for (auto i : std::views::indices(a.size()))
+    for (auto j : std::views::indices(a.size()))
       bla += a[i] * a[j] / (i + j + 2);
-  for (auto i : std::views::iota(0u, a.size()))
+  for (auto i : std::views::indices(a.size()))
     truc += a[i] * a[i];
   return bla / truc;
 }

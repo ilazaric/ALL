@@ -31,7 +31,7 @@ namespace ivl::algos {
     // std::ranges::reverse(es);
 
     if (constexpr auto curr_len = 2_u32; curr_len <= len) {
-      for (auto off : std::views::iota(0_u32, len / curr_len)) {
+      for (auto off : std::views::indices(len / curr_len)) {
         T x                                = out[off * curr_len];
         T y                                = out[off * curr_len + curr_len / 2];
         out[off * curr_len]                = x + y;
@@ -48,9 +48,9 @@ namespace ivl::algos {
       // auto ce = es[std::countr_zero(curr_len)-1];
       // ^ e^(len/curr_len*2)
       auto delta = len / curr_len;
-      for (auto off : std::views::iota(0_u32, len / curr_len)) {
+      for (auto off : std::views::indices(len / curr_len)) {
         // T pe = 1;
-        for (auto idx : std::views::iota(0_u32, curr_len / 2)) {
+        for (auto idx : std::views::indices(curr_len / 2)) {
           T x                                      = out[off * curr_len + idx];
           T y                                      = out[off * curr_len + idx + curr_len / 2] * es[delta * idx]; // pe;
           out[off * curr_len + idx]                = x + y;

@@ -7,7 +7,7 @@ struct nim {
   size_t x;
   // this feels way too verbose
   auto moves() const {
-    return std::views::iota(0ull, x) | std::views::transform([](size_t x) { return nim{x}; });
+    return std::views::indices(x) | std::views::transform([](size_t x) { return nim{x}; });
   }
   auto operator<=>(const nim&) const = default;
   bool operator==(const nim&) const = default;

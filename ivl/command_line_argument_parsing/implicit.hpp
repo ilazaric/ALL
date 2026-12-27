@@ -185,7 +185,7 @@ struct parser<implicit> {
         name = name.substr(0, loc);
       }
       bool found = false;
-      template for (constexpr size_t i : std::views::iota(0ull, implicit_detail::size())) {
+      template for (constexpr size_t i : std::views::indices(implicit_detail::size())) {
         constexpr auto node = implicit_detail::fetch(i);
         if (node.name() != name) continue;
         found = true;
@@ -219,7 +219,7 @@ struct parser<implicit> {
   template<typename = void>
   void print_help() const {
     ivl::fmt::print("[");
-    template for (constexpr size_t i : std::views::iota(0ull, implicit_detail::size())) {
+    template for (constexpr size_t i : std::views::indices(implicit_detail::size())) {
       constexpr auto node = implicit_detail::fetch(i);
       constexpr auto type = display_string_of(node.type);
       constexpr auto msg = define_static_string(ivl::fmt::format(" --{}:`{}`", node.name(), type));

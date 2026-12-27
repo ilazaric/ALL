@@ -21,7 +21,7 @@ void run_test() {
   constexpr std::uint32_t                      edge_count = 10000;
   ivl::graphs::DirectedGraph                   G(node_count);
   std::uniform_int_distribution<std::uint32_t> dist(0_u32, node_count - 1);
-  for (auto ti : std::views::iota(0_u32, edge_count)) {
+  for (auto ti : std::views::indices(edge_count)) {
     auto a = dist(gen);
     auto b = dist(gen);
     G.add_edge(a, b);
@@ -33,11 +33,11 @@ void run_test() {
 
   auto reach = std::vector(node_count, std::vector(node_count, false));
 
-  for (auto i : std::views::iota(0_u32, node_count))
+  for (auto i : std::views::indices(node_count))
     dfs(i, G, reach[i]);
 
-  for (auto i : std::views::iota(0_u32, node_count))
-    for (auto j : std::views::iota(0_u32, node_count))
+  for (auto i : std::views::indices(node_count))
+    for (auto j : std::views::indices(node_count))
       if ((reach[i][j] && reach[j][i]) != (partition[i] == partition[j])) throw std::runtime_error("test failed");
 }
 

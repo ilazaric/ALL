@@ -32,7 +32,7 @@ int col_flip_sum(std::array<int, 16>& matrix, std::uint32_t col, std::uint32_t m
 void test() {
   std::array<int, 16> left{15, 10, 8, 12, 13, 7, 1, 11, 3, 5, 2, 9, 14, 4, 6, 16};
   std::array<int, 16> right{16, 12, 9, 14, 10, 6, 2, 8, 4, 7, 1, 11, 13, 3, 5, 15};
-  for (auto mask : std::views::iota(0u, 1u << 3))
+  for (auto mask : std::views::indices(1u << 3))
     LOG(mask, row_flip_sum(left, 0, mask), row_flip_sum(right, 0, mask));
   // exit(0);
 }
@@ -59,14 +59,14 @@ int main() {
           for (auto idx : std::views::indices(4)) {
             std::uint32_t row_mask = 0;
             std::uint32_t col_mask = 0;
-            for (auto mask : std::views::iota(0u, 1u << 3)) {
+            for (auto mask : std::views::indices(1u << 3)) {
               if (row_flip_sum(left, idx, mask) == row_flip_sum(right, idx, mask))
                 if (std::popcount(mask) > std::popcount(row_mask)) row_mask = mask;
               if (col_flip_sum(left, idx, mask) == col_flip_sum(right, idx, mask))
                 if (std::popcount(mask) > std::popcount(col_mask)) col_mask = mask;
             }
             acc += std::popcount(row_mask) + std::popcount(col_mask);
-            for (auto pos : std::views::iota(0u, 3u)) {
+            for (auto pos : std::views::indices(3u)) {
               if (row_mask & (1 << pos)) total_mask |= 1 << get_row_index(idx, pos);
               if (col_mask & (1 << pos)) total_mask |= 1 << get_col_index(idx, pos);
             }
@@ -79,7 +79,7 @@ int main() {
             std::bitset<24> clean{"101001100101101000100110"};
             auto            out = clean ^ std::bitset<24>{total_mask};
             // LOG(total_mask&7, out[0], out[1], out[2]);
-            for (auto i : std::views::iota(0u, 24u))
+            for (auto i : std::views::indices(24u))
               std::cout << (out[i] ? '-' : '+') << ",";
             std::cerr << std::endl << std::endl;
           }

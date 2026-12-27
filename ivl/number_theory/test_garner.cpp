@@ -28,7 +28,7 @@ void test() {
 
   std::vector<std::uint32_t> rems(primes.size(), 0);
   for (auto [x, y] : data)
-    for (auto idx : std::views::iota(0_u32, primes.size()))
+    for (auto idx : std::views::indices(primes.size()))
       rems[idx] = (std::uint32_t)(((std::uint64_t)rems[idx] * x % primes[idx] + y) % primes[idx]);
 
   using RT = ivl::nt::MultiMint<1'000'000'007>;

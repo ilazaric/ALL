@@ -48,8 +48,8 @@ size_t hash_value(const queens& q) { return boost::hash<std::pair<size_t, size_t
 int ivl_main() {
   ivl::game_theory::grundifier<queens> G;
   LOG(G(queens{3, 5}));
-  for (auto i : std::views::iota(0u, 10u)) {
-    for (auto j : std::views::iota(0u, 10u)) std::cout << std::setw(3) << G(queens{i, j}) << " ";
+  for (auto i : std::views::indices(10u)) {
+    for (auto j : std::views::indices(10u)) std::cout << std::setw(3) << G(queens{i, j}) << " ";
     std::cout << std::endl;
   }
   return 0;
