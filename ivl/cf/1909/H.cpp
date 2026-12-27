@@ -334,7 +334,7 @@ Move reduce_max_dists_simple_fasterer(const Perm& p) {
 #endif // PARAM1
 
 #ifndef PARAM2
-#define PARAM2 std::int16_t
+#define PARAM2 int16_t
 #endif // PARAM2
 
 #ifndef PARAM3

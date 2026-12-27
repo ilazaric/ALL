@@ -20,7 +20,7 @@ def objective_function(params):
 # Define the range of values for x
 space = [
     Integer(1, 128, name='batch_size'),
-    Categorical(['int32_t', 'std::int16_t'], name='int_type')
+    Categorical(['int32_t', 'int16_t'], name='int_type')
 ]
 
 # Run Bayesian Optimization

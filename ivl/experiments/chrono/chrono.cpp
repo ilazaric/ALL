@@ -223,7 +223,7 @@ const uint64_t tsc_freq = compute_tsc();
 // struct runtime_ratio_tag {};
 
 // template<typename Period>
-// std::intmax_t generic_num() {
+// intmax_t generic_num() {
 //   if constexpr (std::derived_from<Period, runtime_ratio_tag>) {
 //     return Period::num();
 //   } else {
@@ -232,7 +232,7 @@ const uint64_t tsc_freq = compute_tsc();
 // }
 
 // template<typename Period>
-// std::intmax_t generic_den() {
+// intmax_t generic_den() {
 //   if constexpr (std::derived_from<Period, runtime_ratio_tag>) {
 //     return Period::den();
 //   } else {
@@ -240,8 +240,8 @@ const uint64_t tsc_freq = compute_tsc();
 //   }
 // }
 
-// std::pair<std::intmax_t, std::intmax_t> reduce_fraction(std::intmax_t num1, std::intmax_t den1, std::intmax_t num2, std::intmax_t den2) {
-//   auto reduce = [](std::intmax_t& num, std::intmax_t& den) {
+// std::pair<intmax_t, intmax_t> reduce_fraction(intmax_t num1, intmax_t den1, intmax_t num2, intmax_t den2) {
+//   auto reduce = [](intmax_t& num, intmax_t& den) {
 //     auto g = std::gcd(num, den);
 //     num /= g;
 //     den /= g;
@@ -251,8 +251,8 @@ const uint64_t tsc_freq = compute_tsc();
 //       reduce(num, den);
 //     }
 //   }
-//   std::intmax_t num;
-//   std::intmax_t den;
+//   intmax_t num;
+//   intmax_t den;
 //   bool overflow_num = __builtin_mul_overflow(num1, num2, &num);
 //   bool overflow_den = __builtin_mul_overflow(den1, den2, &den);
 //   contract_assert(!overflow_num && !overflow_den);
@@ -265,12 +265,12 @@ const uint64_t tsc_freq = compute_tsc();
 // struct std::common_type<std::chrono::duration<Rep1, Period1>, std::chrono::duration<Rep2, Period2>> {
 //   struct period : runtime_ratio_tag {
 //     using type = period;
-//     inline static std::pair<std::intmax_t, std::intmax_t> num_den() {
-//       static std::pair<std::intmax_t, std::intmax_t> cached = reduce_fraction(generic_num<Period1>(), generic_den<Period1>(), generic_num<Period2>(), generic_den<Period2>());
+//     inline static std::pair<intmax_t, intmax_t> num_den() {
+//       static std::pair<intmax_t, intmax_t> cached = reduce_fraction(generic_num<Period1>(), generic_den<Period1>(), generic_num<Period2>(), generic_den<Period2>());
 //       return cached;
 //     }
-//     inline static std::intmax_t num() { return num_den().first; }
-//     inline static std::intmax_t den() { return num_den().second; }
+//     inline static intmax_t num() { return num_den().first; }
+//     inline static intmax_t den() { return num_den().second; }
 //   };
 //   using type = std::chrono::duration<std::common_type<Rep1, Rep2>, period>;
 // };
@@ -297,8 +297,8 @@ const uint64_t tsc_freq = compute_tsc();
 //   using rep = decltype(_rdtsc());
 //   struct period : runtime_ratio_tag {
 //     using type = period;
-//     inline static std::intmax_t num() { return 1; }
-//     inline static std::intmax_t den() { return tsc_freq; }
+//     inline static intmax_t num() { return 1; }
+//     inline static intmax_t den() { return tsc_freq; }
 //   };
 //   using duration = std::chrono::duration<rep, period>;
 //   using time_point = std::chrono::time_point<rdtsc_clock2>;

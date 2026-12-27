@@ -5,7 +5,7 @@
 
 namespace ivl::games::chess {
 struct Cell {
-  std::int8_t data;
+  int8_t data;
 
   bool empty() const { return data == 0; }
   bool white() const { return data > 0; }
