@@ -102,7 +102,7 @@ int main(int argc, const char* argv[]) {
   auto include_meta_dir = build_dir / "include_dirs";
 
   auto write_string_to_file = [](const std::filesystem::path& path, std::string_view data) {
-    auto fd = ivl::linux::raw_syscalls::creat(path.native().c_str(), 0644);
+    auto fd = ivl::linux::raw_syscalls::creat(path.native().c_str(), 0o644);
     if (fd < 0) {
       std::cerr << "failed to open file\n";
       LOG(path, fd);

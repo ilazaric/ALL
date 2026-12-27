@@ -24,7 +24,7 @@ int main() {
   // sys::munmap(ptr, 1);
 
   // persistence, doesn't work for cgroup dirs though
-  // LOG(sys::mkdir("foo", 0755));
+  // LOG(sys::mkdir("foo", 0o755));
   // auto fd = sys::open("foo", O_DIRECTORY | O_RDONLY, 0);
   // LOG(sys::rmdir("foo"));
 }

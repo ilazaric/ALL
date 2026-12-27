@@ -13,7 +13,7 @@ namespace sys = ivl::linux::terminate_syscalls;
 void ro_bind(const std::filesystem::path& in, const std::filesystem::path& out) {
   // std::cerr << in << " -> " << out << std::endl;
   create_directories(out.parent_path());
-  sys::close(sys::creat(out.c_str(), 0755));
+  sys::close(sys::creat(out.c_str(), 0o755));
   sys::mount((char*)in.c_str(), (char*)out.c_str(), nullptr, MS_BIND, nullptr);
   sys::mount(nullptr, (char*)out.c_str(), nullptr, MS_REMOUNT | MS_BIND | MS_RDONLY, nullptr);
 }
@@ -107,7 +107,7 @@ int main() {
   // "/usr/include/c++/13";
   // "/usr/include/x86_64-linux-gnu";
 
-  sys::mkdir((root / "tmp").c_str(), 0755);
+  sys::mkdir((root / "tmp").c_str(), 0o755);
 
   {
     auto pid = sys::fork();
@@ -133,8 +133,8 @@ int main() {
 
   // sys::chroot(root.c_str());
 
-  // sys::mkdir((root / "libs").c_str(), 0755);
-  // sys::mkdir((root / "lib64").c_str(), 0755);
+  // sys::mkdir((root / "libs").c_str(), 0o755);
+  // sys::mkdir((root / "lib64").c_str(), 0o755);
 
   // ro_bind("/usr/bin/cat", root / "cat");
   // ro_bind("/usr/bin/ls", root / "ls");

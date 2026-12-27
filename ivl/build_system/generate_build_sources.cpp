@@ -78,7 +78,7 @@ void sync_file(
     assert(false);
   }
 
-  auto fd = open(target.native().c_str(), O_CREAT | O_RDWR | O_TRUNC, 0644);
+  auto fd = open(target.native().c_str(), O_CREAT | O_RDWR | O_TRUNC, 0o644);
   assert(fd != -1);
   assert(-1 != ftruncate(fd, new_size));
   auto map = new_size ? mmap(nullptr, new_size, PROT_WRITE, MAP_SHARED, fd, 0) : nullptr;

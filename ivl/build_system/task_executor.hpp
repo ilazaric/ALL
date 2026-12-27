@@ -28,7 +28,7 @@ struct task_executor {
     namespace sys = linux::throwing_syscalls;
     contract_assert(linux::read_file_slow(root_cgroup_dir / "cgroup.subtree_control") == "cpu memory pids\n");
     auto parent_dir = root_cgroup_dir / "parent.slice";
-    if (!exists(parent_dir)) sys::mkdir(parent_dir.c_str(), 0755);
+    if (!exists(parent_dir)) sys::mkdir(parent_dir.c_str(), 0o755);
     contract_assert(linux::read_file_slow(parent_dir / "pids.current") == "0\n");
     linux::write_file_slow(parent_dir / "cgroup.procs", "0");
     contract_assert(linux::read_file_slow(parent_dir / "pids.current") == "1\n");
@@ -152,7 +152,7 @@ struct task_executor {
         if (linux::read_file_slow(path / "memory.max") == "0\n") linux::raw_syscalls::rmdir(path.c_str());
         continue;
       }
-      sys::mkdir(path.c_str(), 0755);
+      sys::mkdir(path.c_str(), 0o755);
       return path;
     }
   }
