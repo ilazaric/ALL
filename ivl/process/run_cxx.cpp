@@ -11,6 +11,8 @@
 
 // IVL add_compiler_flags("-static -flto")
 
+// IVL execution_test('"$self" | grep "Hello world"')
+
 ivl::linux::owned_file_descriptor compile_cxx(std::string_view code) {
   ivl::linux::owned_file_descriptor in_fd{ivl::linux::throwing_syscalls::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};
   ivl::linux::owned_file_descriptor out_fd{ivl::linux::throwing_syscalls::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};

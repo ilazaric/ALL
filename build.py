@@ -12,6 +12,7 @@ import time
 import argparse
 import multiprocessing
 import re
+import glob
 
 def check_positive(value):
     ivalue = int(value)
@@ -131,6 +132,7 @@ class TargetState:
     # building this requires these to also be built,
     # but not strictly before
     unordered_dependencies: set
+    execution_tests: list
 
 # TODO: revert when build is caching
 common_test_dependencies = set() # {Path("/build_system/run_test")}
@@ -158,6 +160,7 @@ def deduce_file_targets(path):
     file_has_reg_variant = path.suffix == ".cpp"
     file_has_test_variant = False
     ivl_main_handler = True
+    execution_tests = []
     def add_compiler_flags(arg):
         nonlocal added_compiler_flags
         added_compiler_flags += arg.split()
@@ -182,12 +185,17 @@ def deduce_file_targets(path):
     def disable_ivl_main_handler():
         nonlocal ivl_main_handler
         ivl_main_handler = False
+    def execution_test(comm):
+        nonlocal execution_tests
+        execution_tests.append(comm)
 
     with path.open() as f:
         x = "// IVL "
         ivl_directives = [l.removeprefix(x)[:-1] for l in f.readlines() if l.startswith(x)]
     for d in ivl_directives:
         eval(d)
+
+    assert len(execution_tests) == 0 or file_has_reg_variant, path
 
     # TODO: mayhaps don't strip out the ivl , when you add submodules
     if path.name == "default.hpp":
@@ -196,10 +204,28 @@ def deduce_file_targets(path):
         name = "/" / path.relative_to(src / "ivl").with_suffix('')
 
     if file_has_test_variant:
-        all_targets[name.parent / f"{name.name}@test"] = TargetState(path, ["-DIVL_KIND_TEST"] + added_compiler_flags, libs_link + added_compiler_flags_tail + [cmdline_include, "ivl/reflection/test_runner"], unordered_dependencies | unordered_test_dependencies | common_test_dependencies)
+        all_targets[name.parent / f"{name.name}@test"] = TargetState(
+            path,
+            ["-DIVL_KIND_TEST"] + added_compiler_flags,
+            libs_link + added_compiler_flags_tail + [cmdline_include, "ivl/reflection/test_runner"],
+            unordered_dependencies | unordered_test_dependencies | common_test_dependencies,
+            []
+        )
     if file_has_reg_variant:
-        all_targets[name] = TargetState(path, added_compiler_flags, libs_link + added_compiler_flags_tail + ([cmdline_include, "ivl/reflection/ivl_main_handler"] if ivl_main_handler else []), unordered_dependencies)
-    all_targets[name.parent / f"{name.name}@syntax_only"] = TargetState(path, [fsyntax_only] + added_compiler_flags, added_compiler_flags_tail, unordered_dependencies)
+        all_targets[name] = TargetState(
+            path,
+            added_compiler_flags,
+            libs_link + added_compiler_flags_tail + ([cmdline_include, "ivl/reflection/ivl_main_handler"] if ivl_main_handler else []),
+            unordered_dependencies,
+            execution_tests
+        )
+    all_targets[name.parent / f"{name.name}@syntax_only"] = TargetState(
+        path,
+        [fsyntax_only] + added_compiler_flags,
+        added_compiler_flags_tail,
+        unordered_dependencies,
+        []
+    )
 
 ignored_files = set()
 for dirpath, _, filenames in src.walk():
@@ -355,6 +381,10 @@ def run_target(target):
         # otherwise running from root would find in-git file, not copy
         incpath = regsrc / incpath
 
+    outfile = repo_root / "ivl" / target.relative_to('/')
+    for f in glob.glob(f"{outfile}@exe*@test"):
+        Path(f).unlink()
+
     cxxadded = all_targets[target].added_compiler_flags
     cxxaddedpost = all_targets[target].added_compiler_flags_tail
     cmd = ([cxx] +
@@ -377,7 +407,7 @@ def run_target(target):
             cmdline_include,
             incpath,
             "-o",
-            repo_root / "ivl" / target.relative_to('/')] +
+            outfile] +
            [f"{empty}"] +
            cxxpost.split() + cxxaddedpost
            )
@@ -385,6 +415,22 @@ def run_target(target):
     start = time.perf_counter()
     p = subprocess.run(cmd, env=env, check=not args.keep_going)
     elapsed = time.perf_counter() - start
+    if p.returncode == 0:
+        for i, e in enumerate(all_targets[target].execution_tests):
+            f = Path(f"{outfile}@exe{i}@test")
+            f.write_text(
+                f'''#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /tmp/ivl-testing
+cd "$( mktemp -d -p /tmp/ivl-testing )"
+self={str(outfile)!r}
+set -x
+{{ {e}; }} && ec=$? || ec=$?
+set +x
+rm -rf "$( realpath . )"
+exit $ec
+            ''')
+            f.chmod(0o755)
     return (target, p, elapsed)
 
 failed = []

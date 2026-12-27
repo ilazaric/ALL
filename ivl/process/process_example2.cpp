@@ -2,6 +2,8 @@
 #include <filesystem>
 #include <ivl/format>
 
+// IVL execution_test('"$self" | grep devices')
+
 int main() try {
   ivl::process_function ls{.pathname = "/usr/bin/ls"};
   std::filesystem::path dir = "/sys";
