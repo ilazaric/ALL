@@ -5,7 +5,6 @@
 #include <type_traits>
 #include <utility>
 
-#include <ivl/debug>
 #include <ivl/timer>
 
 namespace ivl::structs {
@@ -51,57 +50,57 @@ namespace ivl::structs {
     explicit operator bool() const noexcept { return (bool)root; }
 
     SplayTree cut(Side side) {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       auto ret = std::move(child(side));
       refresh_state();
       return ret;
     }
 
     void link(SplayTree&& new_child, Side side) {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       child(side) = std::move(new_child);
       if (child(side)) child(side).parent() = this;
       refresh_state();
     }
 
     SplayTree& child(Side side) {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       return root->children[(int)side];
     }
 
     const SplayTree& child(Side side) const {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       return root->children[(int)side];
     }
 
     Side child_side(SplayTree& c) const {
-      IVL_DBG_ASSERT(root);
-      IVL_DBG_ASSERT(&child(Side::Left) == &c || &child(Side::Right) == &c);
+      contract_assert(root);
+      contract_assert(&child(Side::Left) == &c || &child(Side::Right) == &c);
       return &child(Side::Left) == &c ? Side::Left : Side::Right;
     }
 
     T* value_ptr() { return root ? &(root->value) : nullptr; }
 
     void refresh_state() {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       root->value.refresh_state(child(Side::Left).value_ptr(), child(Side::Right).value_ptr());
     }
 
     SplayTree*& parent() {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       return root->parent;
     }
 
     SplayTree* parent() const {
-      IVL_DBG_ASSERT(root);
+      contract_assert(root);
       return root->parent;
     }
 
     void rotate(Side side) {
       // SCOPE_TIMER;
 
-      IVL_DBG_ASSERT(not empty());
-      IVL_DBG_ASSERT(child(side));
+      contract_assert(not empty());
+      contract_assert(child(side));
       auto p  = parent();
       auto c  = cut(side);
       auto gc = c.cut(sibling(side));
@@ -119,7 +118,7 @@ namespace ivl::structs {
       SplayTree* current = this;
       while (current->parent() != target_parent) {
         auto parent = current->parent();
-        IVL_DBG_ASSERT(parent);
+        contract_assert(parent);
 
         auto grandparent = parent->parent();
         if (grandparent == target_parent) {
@@ -127,7 +126,7 @@ namespace ivl::structs {
           return parent;
         }
 
-        IVL_DBG_ASSERT(grandparent);
+        contract_assert(grandparent);
         auto ps  = parent->child_side(*current);
         auto gps = grandparent->child_side(*parent);
 

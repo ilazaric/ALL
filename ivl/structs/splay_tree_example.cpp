@@ -21,7 +21,7 @@ void validate_state(ivl::structs::SplayTree<S>& s) {
   auto prev_sum = s.value_ptr()->sum;
   s.refresh_state();
   auto next_sum = s.value_ptr()->sum;
-  IVL_DBG_ASSERT(prev_sum == next_sum);
+  contract_assert(prev_sum == next_sum);
 }
 
 int main() {

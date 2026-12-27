@@ -10,8 +10,6 @@
 #include <vector>
 
 #include <ivl/logger>
-#define IVL_DBG_MODE
-#include <ivl/debug>
 
 std::vector<std::string> stuff{"bnf", "bnfbase", "bnflist", "ncbnf", "ncrebnf", "ncsimplebnf"};
 
@@ -68,7 +66,7 @@ int main() {
       // LOG(f, kind, idx, words[idx]);
 
       if (words[idx].starts_with("\\begin{")) {
-        IVL_DBG_ASSERT(last_begin == -1, f);
+        contract_assert(last_begin == -1, f);
         last_begin = idx;
         continue;
       }
@@ -82,6 +80,6 @@ int main() {
       }
     }
 
-    IVL_DBG_ASSERT(last_begin == -1, f, words.size(), last_begin, words[last_begin]);
+    contract_assert(last_begin == -1, f, words.size(), last_begin, words[last_begin]);
   }
 }

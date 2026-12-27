@@ -6,8 +6,6 @@
 
 #include "segment_tree2"
 
-#include <ivl/debug>
-
 namespace ivl::alloc {
 
   /*
@@ -48,7 +46,7 @@ namespace ivl::alloc {
         auto    ri = reinterpret_cast<std::uintptr_t>(&r);
         Pointer out{};
         auto    zi = reinterpret_cast<std::uintptr_t>(Traits::storage.data());
-        IVL_DBG_ASSERT(
+        contract_assert(
           ri >= zi && ri < zi + Traits::storage.size() && "bad reference, not from our alloc", zi, ri,
           zi + Traits::storage.size(), &r
         );
