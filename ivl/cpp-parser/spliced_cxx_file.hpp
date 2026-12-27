@@ -22,8 +22,8 @@ struct spliced_cxx_file {
     const char* ptr;
     const char& operator*() const { return *ptr; }
     const char& operator[](size_t idx) const { return ptr[idx]; }
-    std::ptrdiff_t operator-(origin_ptr o) const { return ptr - o.ptr; }
-    origin_ptr operator+(std::ptrdiff_t d) const { return {ptr + d}; }
+    ptrdiff_t operator-(origin_ptr o) const { return ptr - o.ptr; }
+    origin_ptr operator+(ptrdiff_t d) const { return {ptr + d}; }
     auto operator<=>(const origin_ptr&) const = default;
   };
 
@@ -31,8 +31,8 @@ struct spliced_cxx_file {
     const char* ptr;
     const char& operator*() const { return *ptr; }
     const char& operator[](size_t idx) const { return ptr[idx]; }
-    std::ptrdiff_t operator-(splice_ptr o) const { return ptr - o.ptr; }
-    splice_ptr operator+(std::ptrdiff_t d) const { return {ptr + d}; }
+    ptrdiff_t operator-(splice_ptr o) const { return ptr - o.ptr; }
+    splice_ptr operator+(ptrdiff_t d) const { return {ptr + d}; }
     auto operator<=>(const splice_ptr&) const = default;
   };
 

@@ -14,7 +14,7 @@ struct end_sentinel {};
 
 template<int dx, int dy>
 struct falling {
-  using difference_type = std::ptrdiff_t;
+  using difference_type = ptrdiff_t;
   using value_type = queens;
   size_t x, y;
   falling begin() const { return *this; }
