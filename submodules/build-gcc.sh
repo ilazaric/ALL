@@ -25,6 +25,7 @@ ADDED_CONFIG_OPTIONS=()
 SANITIZE=0
 OPT_LEVEL="2"
 DBG_LEVEL=""
+WORKTREE=""
 
 function print_help() {
     echo './build-gcc.sh -- script to compile g++
@@ -32,6 +33,9 @@ function print_help() {
 options:
   -j NUM
     number of processes allowed to run in parallel, defaults to $(nproc)
+
+  --worktree STR
+    use `gcc-${STR}` for SRC_DIR and base OBJ_DIR
 
   --opt-level STR
     use `-O${STR}`, default: 2
@@ -100,6 +104,10 @@ do
             PARALLELISM="$1"
             shift
             ;;
+        "--worktree")
+            WORKTREE="$1"
+            shift
+            ;;
         "--opt-level")
             OPT_LEVEL="$1"
             shift
@@ -166,6 +174,13 @@ then
 fi
 
 set -x
+
+if [ "${WORKTREE}" != "" ]
+then
+    SRC_DIR+="-${WORKTREE}"
+    OBJ_DIR+="-${WORKTREE}"
+    PREFIX+="-${ADDED_SUFFIX}"
+fi
 
 if [ "${ADDED_SUFFIX}" != "" ]
 then
@@ -273,23 +288,11 @@ else
     cd "$OBJ_DIR"
 fi
 
-# if [ $SANITIZE -eq 1 ]
-# then
-#     unset STAGE1_CFLAGS
-#     unset STAGE1_CXXFLAGS
-#     unset STAGE1_LDFLAGS
-# fi
-
 if [ $NO_BUILD -eq 1 ]
 then
     echo "terminating without building ..."
     exit 0
 fi
-
-# export LD_PRELOAD=/lib/x86_64-linux-gnu/libasan.so.8
-
-# file "/run/user/$(id -u)/bus"
-# exit 1
 
 # TODO: would be better to not unset it in first place
 # DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
@@ -297,8 +300,7 @@ fi
 #   -p OOMPolicy=kill \
 
 
-  choom -n 1000 -- \
-  env -u DBUS_SESSION_BUS_ADDRESS -u INVOCATION_ID -- \
+choom -n 1000 -- \
   make -j "$PARALLELISM" "${TARGETS[@]}"
 
 if [ $PURGE_OLD_INSTALL -eq 1 ]
