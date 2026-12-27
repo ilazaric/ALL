@@ -8,16 +8,16 @@
 #include <ivl/literals/ints>
 using namespace ivl::literals::ints_exact;
 
-#include "graph"
+#include "directed"
 
 #include <ivl/logger/logger>
 using namespace ivl::logger::default_logger;
 
-namespace ivl::graphs {
+namespace ivl::graph {
 
   // vec[x] == vec[y] iff x and y in same component
   // colors = 0..#
-  std::vector<std::uint32_t> SCC(const DirectedGraph& G) {
+  std::vector<std::uint32_t> SCC(const directed_graph& G) {
     struct Engine {
       enum class Color { not_visited, on_stack, finished };
 
@@ -29,14 +29,14 @@ namespace ivl::graphs {
         Color         color = Color::not_visited;
       };
 
-      const DirectedGraph&       G;
+      const directed_graph&       G;
       std::vector<NodeState>     states;
       std::vector<std::uint32_t> stack;
       std::vector<std::uint32_t> partition;
       std::uint32_t              partition_count;
       std::uint32_t              time;
 
-      Engine(const DirectedGraph& G)
+      Engine(const directed_graph& G)
           : G(G), states(G.node_count()), stack(), partition(G.node_count()), partition_count(0), time(0) {
         stack.reserve(G.node_count());
       }

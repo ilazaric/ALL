@@ -3,12 +3,12 @@
 #include <cstdint>
 #include <vector>
 
-namespace ivl::graphs {
+namespace ivl::graph {
 // TODO: generalize + concepts
-struct DirectedGraph {
+struct directed_graph {
   std::vector<std::vector<std::uint32_t>> edges;
 
-  DirectedGraph(std::uint32_t n) : edges(n) {}
+  directed_graph(std::uint32_t n) : edges(n) {}
 
   std::uint32_t node_count() const { return edges.size(); }
 
