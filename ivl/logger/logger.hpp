@@ -143,7 +143,6 @@ namespace ivl::logger {
   }
 
   namespace default_logger {
-
     template <typename NS, typename CSL>
     struct logger_hook {
       template <typename... Args>
@@ -163,17 +162,7 @@ namespace ivl::logger {
         // technically not correct bc comma overloadable
         return (discardable_forward<Args>(args), ...);
       }
-
-      template <typename... Args>
-      [[maybe_unused]] static decltype(auto) print_raw(Args&&... args) {
-        static_assert(NS::namecount == sizeof...(Args));
-        std::cerr << "[LOG] " << CSL::file_name << ":" << CSL::function_name << "(" << CSL::line << "):";
-        ((std::cerr << " " << args), ...);
-        std::cerr << std::endl;
-        return (discardable_forward<Args>(args), ...);
-      }
     };
-
   } // namespace default_logger
 
 } // namespace ivl::logger
@@ -182,10 +171,6 @@ namespace ivl::logger {
   logger_hook<                                                                                                         \
     ::ivl::logger::name_storage<#__VA_ARGS__>,                                                                         \
     ::ivl::logger::fixed_source_location<__LINE__, __FILE__, __func__>>::print(__VA_ARGS__)
-#define LOG_RAW(...)                                                                                                   \
-  logger_hook<                                                                                                         \
-    ::ivl::logger::name_storage<#__VA_ARGS__>,                                                                         \
-    ::ivl::logger::fixed_source_location<__LINE__, __FILE__, __func__>>::print_raw(__VA_ARGS__)
 #else
 #define LOG(...) (__VA_ARGS__)
 #endif

@@ -23,7 +23,6 @@
 
 #define IVL_LOCAL
 #include <ivl/logger/logger>
-#undef LOG_RAW
 
 template <typename NS, typename CSL>
 struct logger_hook {
