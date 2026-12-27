@@ -106,3 +106,6 @@
 [submodule "submodules/draft"]
 	path = submodules/draft
 	url = git@github.com:cplusplus/draft.git
+[submodule "submodules/llvm-test-suite"]
+	path = submodules/llvm-test-suite
+	url = git@github.com:llvm/llvm-test-suite.git
