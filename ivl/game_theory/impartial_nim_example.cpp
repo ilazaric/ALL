@@ -23,6 +23,8 @@ size_t hash_value(const nim& o) {
   return h(o.x);
 }
 
+// IVL execution_test('"$self" |& grep "=12"')
+
 int ivl_main() {
   ivl::game_theory::grundifier<nim> G;
   LOG(G(nim{12}));

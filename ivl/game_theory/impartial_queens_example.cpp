@@ -45,6 +45,8 @@ auto queens::moves() const { return std::views::concat(falling<1, 0>{x, y}, fall
 
 size_t hash_value(const queens& q) { return boost::hash<std::pair<size_t, size_t>>{}({q.x, q.y}); }
 
+// IVL execution_test('"$self" | tail -4 | head -1 | grep "6   7   8   1   9  10   3   4   5  13"')
+
 int ivl_main() {
   ivl::game_theory::grundifier<queens> G;
   LOG(G(queens{3, 5}));
