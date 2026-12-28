@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace ivl::games::chess {
-struct Cell {
+struct cell {
   int8_t data;
 
   bool empty() const { return data == 0; }
@@ -12,7 +12,7 @@ struct Cell {
   bool black() const { return data < 0; }
 };
 
-struct Board {
-  std::array<std::array<Cell, 8>, 8> data;
+struct board {
+  std::array<std::array<cell, 8>, 8> data;
 };
 } // namespace ivl::games::chess
