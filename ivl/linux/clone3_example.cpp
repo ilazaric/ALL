@@ -15,6 +15,8 @@
 // IVL disable_ivl_main_handler()
 #pragma IVL disable_ivl_main_handler
 
+// IVL execution_test('"$self" | grep "18446744065119617024"')
+
 // TODO: figure out why this doesnt get picked up
 // extern "C" __attribute__((used)) size_t strlen(const char* str) {
 //   size_t ret = 0;
@@ -184,7 +186,7 @@ extern "C" __attribute__((used)) void actual_start() {
   std::atomic<uint64_t> global_sum = 0;
   constexpr uint64_t X = 1ULL << 34;
 
-  auto do_compute = [&](this auto&& self, uint64_t start, uint64_t stride) {
+  auto do_compute = [&](uint64_t start, uint64_t stride) {
     auto x = __rdtsc();
     uint64_t local_sum = 0;
     for (; start < X; start += stride) local_sum += id(start);
@@ -193,7 +195,7 @@ extern "C" __attribute__((used)) void actual_start() {
     println("duration: ", y - x);
   };
 
-  do_compute(0, 1);
+  // do_compute(0, 1);
 
   // do_compute(0, 6);
   // do_compute(1, 6);
@@ -202,14 +204,14 @@ extern "C" __attribute__((used)) void actual_start() {
   // do_compute(4, 6);
   // do_compute(5, 6);
 
-  // {
-  //   ivl::thread th0{[&] { do_compute(0, 6); }};
-  //   ivl::thread th1{[&] { do_compute(1, 6); }};
-  //   ivl::thread th2{[&] { do_compute(2, 6); }};
-  //   ivl::thread th3{[&] { do_compute(3, 6); }};
-  //   ivl::thread th4{[&] { do_compute(4, 6); }};
-  //   ivl::thread th5{[&] { do_compute(5, 6); }};
-  // }
+  {
+    ivl::thread th0{[&] { do_compute(0, 6); }};
+    ivl::thread th1{[&] { do_compute(1, 6); }};
+    ivl::thread th2{[&] { do_compute(2, 6); }};
+    ivl::thread th3{[&] { do_compute(3, 6); }};
+    ivl::thread th4{[&] { do_compute(4, 6); }};
+    ivl::thread th5{[&] { do_compute(5, 6); }};
+  }
 
   println(global_sum.load());
   ivl::linux::raw_syscalls::exit_group(0);
