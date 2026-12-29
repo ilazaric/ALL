@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ivl/format>
 #include "position"
 #include <cstddef>
 #include <mdspan>
@@ -24,6 +25,12 @@ struct hidden_state {
     contract_assert(leftover == 0);
   }
 
+  // If you want to do your own bomb placement.
+  hidden_state(size_t width, size_t height, size_t bomb_count) pre(bomb_count <= width * height)
+      : width(width), height(height), bomb_count(bomb_count), data(width * height, false) {
+    for (auto i : std::views::indices(bomb_count)) data[i] = true;
+  }
+
   auto to_mdspan(this auto&& self) { return std::mdspan(self.data.data(), self.width, self.height); }
 
   decltype(auto) operator[](this auto&& self, size_t x, size_t y) pre(x < self.width) pre(y < self.height) {
@@ -43,6 +50,13 @@ struct hidden_state {
   bool in_bounds(position p) const { return in_bounds(p.x, p.y); }
 
   size_t count_neighbour_bombs(position p) const { return count_neighbour_bombs(p.x, p.y); }
+
+  void println(FILE* stream = stdout) const {
+    for (auto y : std::views::indices(height)) {
+      for (auto x : std::views::indices(width)) fmt::print(stream, "{}", (*this)[x, y] ? 'X' : '.');
+      fmt::println(stream);
+    }
+  }
 };
 
 std::vector<hidden_state> population(size_t n, size_t width, size_t height, size_t bomb_count, auto&& prng) {

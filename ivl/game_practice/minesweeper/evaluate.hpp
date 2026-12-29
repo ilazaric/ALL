@@ -8,7 +8,7 @@
 #include <utility>
 
 namespace ivl::games::minesweeper {
-enum outcome_raw { WIN, LOSS };
+enum class outcome_raw { WIN, LOSS };
 using outcome = checked_enum<outcome_raw>;
 
 outcome evaluate(const hidden_state& hidden, player_interface& player, std::vector<position>* moves = nullptr) {
