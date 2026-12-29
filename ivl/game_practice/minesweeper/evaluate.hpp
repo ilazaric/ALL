@@ -17,6 +17,8 @@ outcome evaluate(const hidden_state& hidden, player_interface& player, std::vect
   std::vector<position> uncovered;
   while (!visible.finished()) {
     position p = player.open_cell();
+    contract_assert(visible.in_bounds(p));
+    contract_assert(visible.covered(p));
     if (moves) moves->push_back(p);
     if (hidden[p]) return outcome::LOSS;
     uncovered.clear();

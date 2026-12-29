@@ -36,7 +36,22 @@ void test2() {
   for (auto i : std::views::indices(6)) {
     state.data[i] = true;
     state.println();
-    fmt::println();
+    ivl::fmt::println();
+    auto _ = evaluate(state, deducing);
+    state.data[i] = false;
+  }
+}
+
+// IVL execution_test('"$self" --test3')
+void test3() {
+  mine::stupid_player deducing_next;
+  mine::deducing_player deducing(deducing_next);
+  mine::hidden_state state(4, 2, 1);
+  state.data[0] = false;
+  for (auto i : std::views::indices(state.data.size())) {
+    state.data[i] = true;
+    state.println();
+    ivl::fmt::println();
     auto _ = evaluate(state, deducing);
     state.data[i] = false;
   }
@@ -45,6 +60,7 @@ void test2() {
 void ivl_main(ivl::cmdline_parsing::implicit) {
   if (implicit_flag("test1")) return test1();
   if (implicit_flag("test2")) return test2();
+  if (implicit_flag("test3")) return test3();
   mine::stupid_player stupid;
   mine::random_player random1;
   mine::random_player random2{1337};

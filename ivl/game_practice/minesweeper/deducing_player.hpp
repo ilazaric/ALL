@@ -39,9 +39,10 @@ struct deducing_player : player_interface {
   void set_info(position p, info i) {
     contract_assert(visible->in_bounds(p));
     contract_assert(i != info::UNKNOWN);
-    if (infos[p.x, p.y] == i) return;
-    contract_assert(infos[p.x, p.y] == info::UNKNOWN);
-    infos[p.x, p.y] = i;
+    if (infos[p.x, p.y] != i) {
+      contract_assert(infos[p.x, p.y] == info::UNKNOWN);
+      infos[p.x, p.y] = i;
+    }
     for (auto q : neighbours(p)) check_deduction(q);
   }
 
