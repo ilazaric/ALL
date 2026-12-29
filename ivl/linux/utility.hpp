@@ -1,11 +1,11 @@
 #pragma once
 
+#include <ivl/format>
 #include <ivl/linux/file_descriptor>
 #include <ivl/linux/terminate_syscalls>
 #include <ivl/linux/throwing_syscalls>
 #include "page_size"
 #include <filesystem>
-#include <ivl/format>
 #include <string>
 
 namespace ivl::linux {
@@ -60,6 +60,40 @@ inline void write_file_slow(const std::string& path, std::string_view payload, m
 }
 inline void write_file_slow(const std::filesystem::path& path, std::string_view payload, mode_t mode = 0o644) {
   return write_file_slow(path.native(), payload, mode);
+}
+
+// TODO: this could be a cute range
+inline std::vector<std::string> directory_entries(owned_file_descriptor fd) {
+  std::vector<std::string> ret;
+  struct my_dirent64 {
+    ino64_t d_ino;
+    off64_t d_off;
+    unsigned short d_reclen;
+    unsigned char d_type;
+    char d_name[];
+  };
+  alignas(16) char buf[PATH_MAX * 16];
+  while (true) {
+    auto count = throwing_syscalls::getdents64(fd.get(), (linux_dirent64*)buf, sizeof(buf));
+    if (count == 0) break;
+    const char* ptr = buf;
+    while (count) {
+      auto dent = reinterpret_cast<const my_dirent64*>(ptr);
+      contract_assert(dent->d_reclen <= count);
+      ret.emplace_back(dent->d_name);
+      ptr += dent->d_reclen;
+      count -= dent->d_reclen;
+    }
+  }
+  return ret;
+}
+// TODO: change arg into null-terminated-string-view
+inline std::vector<std::string> directory_entries(const char* path) {
+  return directory_entries(owned_file_descriptor{throwing_syscalls::open(path, O_RDONLY, 0)});
+}
+inline std::vector<std::string> directory_entries(const std::string& path) { return directory_entries(path.c_str()); }
+inline std::vector<std::string> directory_entries(const std::filesystem::path& path) {
+  return directory_entries(path.native());
 }
 
 inline owned_file_descriptor create_tmpfs() {
