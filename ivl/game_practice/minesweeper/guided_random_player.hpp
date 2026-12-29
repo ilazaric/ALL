@@ -33,11 +33,10 @@ struct guided_random_player : player_interface {
   position open_cell() override {
     size_t leftover = visible->bomb_count;
     for (auto [x, y] : visible->position_range())
-      if (infos[x, y] == info::BOMB) --leftover, weights[x, y] = 0.0f;
-      else if (!visible->covered(x, y)) weights[x, y] = 0.0f;
-      else if (infos[x, y] == info::CLEAR) weights[x, y] = 1.0f;
-    float base = (float)(visible->width * visible->height - visible->uncovered - leftover) /
-                 (float)(visible->width * visible->height - visible->uncovered);
+      if (infos[x, y] == info::BOMB) --leftover, weights[x, y] = 1.0f;
+      else if (!visible->covered(x, y)) weights[x, y] = 1.0f;
+      else if (infos[x, y] == info::CLEAR) weights[x, y] = 0.0f;
+    float base = (float)leftover / (float)(visible->width * visible->height - visible->uncovered);
     for (auto [x, y] : visible->position_range())
       if (infos[x, y] == info::UNKNOWN) weights[x, y] = base;
 
@@ -60,18 +59,18 @@ struct guided_random_player : player_interface {
               break;
             }
         if (unknowns == 0) continue;
-        float current = (float)(unknowns - (*visible)[x, y] + bombs) / (float)unknowns;
+        float current = (float)((*visible)[x, y] - bombs) / (float)unknowns;
         for (auto p : neighbours(x, y))
           if (visible->in_bounds(p) && infos[p.x, p.y] == info::UNKNOWN)
-            weights[p.x, p.y] = std::min(weights[p.x, p.y], current);
+            weights[p.x, p.y] = std::max(weights[p.x, p.y], current);
       }
 
-    base = std::ranges::max(weights_storage);
-    contract_assert(base > 1e-5);
+    base = std::ranges::min(weights_storage);
+    contract_assert(base < 1 - 1e-5);
     position ret;
     size_t count = 0;
     for (auto [x, y] : visible->position_range())
-      if (weights[x, y] > base - 1e-5 && std::uniform_int_distribution<size_t>(0, count++)(prng) == 0) ret = {x, y};
+      if (weights[x, y] < base + 1e-5 && std::uniform_int_distribution<size_t>(0, count++)(prng) == 0) ret = {x, y};
 
     contract_assert(count > 0);
     return ret;
