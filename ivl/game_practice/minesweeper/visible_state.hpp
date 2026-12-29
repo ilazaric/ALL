@@ -33,5 +33,12 @@ struct visible_state {
 
   bool covered(size_t x, size_t y) const pre(in_bounds(x, y)) { return (*this)[x, y] == -1; }
   bool covered(position p) const pre(in_bounds(p)) { return (*this)[p] == -1; }
+
+  auto width_range() const { return std::views::indices(width); }
+  auto height_range() const { return std::views::indices(height); }
+  auto position_range() const {
+    return std::views::cartesian_product(width_range(), height_range()) |
+           std::views::transform([](auto&& xy) { return position{std::get<0>(xy), std::get<1>(xy)}; });
+  }
 };
 } // namespace ivl::games::minesweeper

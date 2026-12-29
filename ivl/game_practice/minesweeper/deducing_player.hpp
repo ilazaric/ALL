@@ -30,18 +30,15 @@ struct deducing_player : player_interface {
   }
 
   bool nothing_deducible() {
-    for (auto x : std::views::indices(visible->width))
-      for (auto y : std::views::indices(visible->height)) check_deduction(x, y);
-    for (auto x : std::views::indices(visible->width))
-      for (auto y : std::views::indices(visible->height))
-        if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return false;
+    for (auto [x, y] : visible->position_range()) check_deduction(x, y);
+    for (auto [x, y] : visible->position_range())
+      if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return false;
     return true;
   }
 
   position open_cell() override {
-    for (auto x : std::views::indices(visible->width))
-      for (auto y : std::views::indices(visible->height))
-        if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return {x, y};
+    for (auto [x, y] : visible->position_range())
+      if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return {x, y};
     contract_assert(((deducing_player*)this)->nothing_deducible());
     return next_player->open_cell();
   }

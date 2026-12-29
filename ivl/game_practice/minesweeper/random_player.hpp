@@ -1,9 +1,9 @@
 #pragma once
 
+#include <ivl/format>
 #include "player_interface"
 #include <algorithm>
 #include <ranges>
-#include <ivl/format>
 
 namespace ivl::games::minesweeper {
 // Basically stupid, just searches in random order.
@@ -18,8 +18,7 @@ struct random_player : player_interface {
   void new_game(const visible_state& new_state) override {
     visible = &new_state;
     positions.clear();
-    for (size_t x : std::views::indices(visible->width))
-      for (size_t y : std::views::indices(visible->height)) positions.emplace_back(x, y);
+    positions.insert_range(positions.begin(), visible->position_range());
   }
 
   position open_cell() override {
