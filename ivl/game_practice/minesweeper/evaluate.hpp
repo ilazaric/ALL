@@ -11,12 +11,13 @@ namespace ivl::games::minesweeper {
 enum outcome_raw { WIN, LOSS };
 using outcome = checked_enum<outcome_raw>;
 
-outcome evaluate(const hidden_state& hidden, player_interface& player) {
+outcome evaluate(const hidden_state& hidden, player_interface& player, std::vector<position>* moves = nullptr) {
   visible_state visible(hidden);
   player.new_game(std::as_const(visible));
   std::vector<position> uncovered;
   while (!visible.finished()) {
     position p = player.open_cell();
+    if (moves) moves->push_back(p);
     if (hidden[p]) return outcome::LOSS;
     uncovered.clear();
     uncovered.push_back(p);
