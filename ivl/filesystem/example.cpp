@@ -1,7 +1,7 @@
 #include <ivl/logger>
 #include "fileview"
 
-// IVL execution_test('echo -n 123 > data; "$self" | grep "=150"')
+// IVL execution_test('echo -n 123 > data; "$self" |& grep "=150"')
 
 int main() {
   ivl::fs::FileView fv("data");
