@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ivl/format>
-#include <ivl/utility/enum>
+#include "info"
 #include "player_interface"
 #include <algorithm>
 #include <memory>
@@ -16,17 +16,15 @@ struct deducing_player : player_interface {
 
   const visible_state* visible = nullptr;
 
-  enum class info_raw { UNKNOWN, BOMB, CLEAR };
-  using info = checked_enum<info_raw>;
   std::vector<info> infos_storage;
   std::mdspan<info, std::dims<2>> infos;
 
   void new_game(const visible_state& new_state) override {
-    next_player->new_game(new_state);
     visible = &new_state;
     infos_storage.clear();
     infos_storage.resize(visible->width * visible->height, info::UNKNOWN);
     infos = std::mdspan(infos_storage.data(), visible->width, visible->height);
+    next_player->new_game(new_state, infos);
   }
 
   bool nothing_deducible() {
@@ -91,6 +89,6 @@ struct deducing_player : player_interface {
     for (auto p : cells) set_info(p, info::CLEAR);
   }
 
-  std::string name() override { return fmt::format("deducing-player[next={}]", next_player->name()); }
+  std::string name() override { return fmt::format("deducing-player -> {}", next_player->name()); }
 };
 } // namespace ivl::games::minesweeper
