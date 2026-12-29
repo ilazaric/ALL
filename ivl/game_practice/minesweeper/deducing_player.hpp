@@ -50,6 +50,7 @@ struct deducing_player : player_interface {
       contract_assert(infos[p.x, p.y] == info::UNKNOWN);
       infos[p.x, p.y] = i;
     }
+    // Even if no new info, we might've uncovered new cells since.
     for (auto q : neighbours(p)) check_deduction(q);
   }
 
@@ -58,7 +59,7 @@ struct deducing_player : player_interface {
     if (x >= visible->width) return;
     if (y >= visible->height) return;
     if (visible->covered(x, y)) return;
-    // Uncovered and not set, will be checked soon.
+    // Uncovered and not set, will be set and checked soon.
     if (infos[x, y] == info::UNKNOWN) return;
     auto count = (*visible)[x, y];
     contract_assert(count >= 0 && count <= 8);
@@ -67,7 +68,6 @@ struct deducing_player : player_interface {
     int8_t clears = 0;
     int8_t bombs = 0;
     for (auto p : neighbours(x, y))
-      // TODO: checked_enum should be switchable
       if (visible->in_bounds(p)) switch (infos[p.x, p.y].get()) {
         case info::UNKNOWN.get():
           ++unknowns;

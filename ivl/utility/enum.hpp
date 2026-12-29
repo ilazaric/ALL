@@ -72,6 +72,8 @@ struct checked_enum_impl {
   }
 };
 
+// TODO: checked_enum should be switchable
+
 template<typename E>
   requires std::is_enum_v<E>
 using checked_enum = checked_enum_impl<E>::type;
