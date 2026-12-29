@@ -91,13 +91,17 @@ int wrap_ivl_main(int argc, char** argv)
 {
   auto [... main_args] = ::ivl::main_synthesis::default_initialized<std::decay_t<Args>...>();
   cmdline_parsing::raw_arguments raw_args((const char**)argv + !!argc, (const char**)argv + argc);
+  // TODO: if cmdline_parsing::implicit became a first class thing, help would become an implicit_flag
   bool seen_help = false;
   auto check_for_help = [&] { return !raw_args.empty() && raw_args[0] == "--help"; };
   bool parse_check =
     ((!check_for_help() && ::ivl::cmdline_parsing::parser<std::decay_t<Args>>{}.parse(main_args, raw_args)) && ...);
   check_for_help();
   if (!seen_help && parse_check && raw_args.empty()) {
-    return [:sizeof...(Args) ? ^^:: : ^^:::] ::ivl_main(static_cast<Args&&>(main_args)...);
+    if constexpr (^^void == ^^decltype([:sizeof...(Args) ? ^^:: : ^^:::] ::ivl_main(static_cast<Args&&>(main_args)...))) {
+      [:sizeof...(Args) ? ^^:: : ^^:::] ::ivl_main(static_cast<Args&&>(main_args)...);
+      return 0;
+    } else return [:sizeof...(Args) ? ^^:: : ^^:::] ::ivl_main(static_cast<Args&&>(main_args)...);
   } else {
     if (parse_check && !seen_help) ivl::fmt::println(stderr, "too many arguments, unparsed: {::?}", raw_args.rest);
     std::string_view program_name = argc ? argv[0] : "<program-name>";
