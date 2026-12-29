@@ -1,8 +1,7 @@
 #include <ivl/linux/file_descriptor>
 #include <ivl/linux/raw_syscalls>
-// #include <ivl/linux/rich_syscalls>
 #include <ivl/linux/throwing_syscalls>
-#include <ivl/linux/typed_syscalls>
+#include <ivl/linux/terminate_syscalls>
 #include <ivl/process>
 #include <cassert>
 #include <fcntl.h>
@@ -14,11 +13,12 @@
 // IVL execution_test('"$self" | grep "Hello world"')
 
 ivl::linux::owned_file_descriptor compile_cxx(std::string_view code) {
-  ivl::linux::owned_file_descriptor in_fd{ivl::linux::throwing_syscalls::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};
-  ivl::linux::owned_file_descriptor out_fd{ivl::linux::throwing_syscalls::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};
+  namespace sys = ivl::linux::throwing_syscalls;
+  ivl::linux::owned_file_descriptor in_fd{sys::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};
+  ivl::linux::owned_file_descriptor out_fd{sys::open("/dev/shm", O_TMPFILE | O_RDWR, 0o777)};
 
   while (!code.empty())
-    code.remove_prefix(ivl::linux::throwing_syscalls::write(in_fd.get(), code.data(), code.size()));
+    code.remove_prefix(sys::write(in_fd.get(), code.data(), code.size()));
 
   ivl::process_config cfg;
   cfg.pathname = "/usr/bin/g++";
@@ -26,10 +26,11 @@ ivl::linux::owned_file_descriptor compile_cxx(std::string_view code) {
   // needs PATH to find linker
   cfg.envp = {{"PATH", "/usr/bin"}};
   cfg.pre_exec_setup = [&] {
-    assert(ivl::linux::raw_syscalls::dup2(in_fd.get(), 0) >= 0);
+    namespace sys = ivl::linux::terminate_syscalls;
+    assert(sys::dup2(in_fd.get(), 0) >= 0);
     // wouldnt be necessary had i used pwrite
-    assert(ivl::linux::raw_syscalls::lseek(0, 0, SEEK_SET) >= 0);
-    assert(ivl::linux::raw_syscalls::dup2(out_fd.get(), 1) >= 0);
+    assert(sys::lseek(0, 0, SEEK_SET) >= 0);
+    assert(sys::dup2(out_fd.get(), 1) >= 0);
   };
 
   auto proc = cfg.clone_and_exec().unwrap_or_terminate();
@@ -40,12 +41,13 @@ ivl::linux::owned_file_descriptor compile_cxx(std::string_view code) {
 
   char link[64];
   snprintf(link, sizeof(link), "/proc/self/fd/%d", out_fd.get());
-  out_fd = ivl::linux::owned_file_descriptor{ivl::linux::throwing_syscalls::open(link, O_RDONLY, 0)};
+  out_fd = ivl::linux::owned_file_descriptor{sys::open(link, O_RDONLY, 0)};
 
   return out_fd;
 }
 
-int main() {
+int ivl_main() {
+  namespace sys = ivl::linux::throwing_syscalls;
   auto out_fd = compile_cxx(R"CXX(
 #include <iostream>
 int main(){
@@ -53,8 +55,8 @@ int main(){
 }
 )CXX");
 
-  auto ret = ivl::linux::raw_syscalls::execveat(out_fd.get(), "", nullptr, nullptr, AT_EMPTY_PATH);
-  std::cout << "unexpected ret: " << ret << std::endl;
+  auto ret = sys::execveat(out_fd.get(), "", nullptr, nullptr, AT_EMPTY_PATH);
+  std::cerr << "unexpected ret: " << ret << std::endl;
   asm volatile("ud2" ::: "memory");
 
   // ivl::linux::raw_syscalls::fat_clone3();

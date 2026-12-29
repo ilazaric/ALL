@@ -16,12 +16,20 @@ namespace ivl::linux {
 // TODO: MAX_ERRNO not exposed in anything on system, figure out something via submodule
 // static_assert(MAX_ERRNO >= std::numeric_limits<int16_t>::min());
 
-// Assumes a valid T will have non-negative first char.
+// Assumes a valid T will have non-negative last char.
 template<typename T>
 struct [[nodiscard]] or_syscall_error {
+  static constexpr auto padding = (int64_t)sizeof(T) - (int64_t)sizeof(int16_t);
+
   union {
-    int16_t error;
-    T success;
+    struct {
+      char ep[padding > 0 ? padding : 0];
+      int16_t error;
+    };
+    struct {
+      char sp[padding < 0 ? -padding : 0];
+      T success;
+    };
   };
 
   explicit or_syscall_error(long value) pre(value >= std::numeric_limits<int16_t>::min()) {
@@ -44,12 +52,16 @@ struct [[nodiscard]] or_syscall_error {
 
   or_syscall_error() = delete;
 
-  bool is_error() const noexcept { return *reinterpret_cast<const signed char*>(this) < 0; }
-  bool is_success() const noexcept { return *reinterpret_cast<const signed char*>(this) >= 0; }
+  signed char detector() const noexcept {
+    return reinterpret_cast<const signed char*>(this)[padding > 0 ? padding + 1 : 1];
+  }
+
+  bool is_error() const noexcept { return detector() < 0; }
+  bool is_success() const noexcept { return detector() >= 0; }
 
   // unwrap, TODO understand unwinding
 
-  decltype(auto) unwrap_or_terminate(this auto&& self) {
+  auto&& unwrap_or_terminate(this auto&& self) {
     if (self.is_error()) {
       ivl::linux::raw_syscalls::exit_group(1);
       std::unreachable();
