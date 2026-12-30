@@ -22,7 +22,17 @@ struct deducing_player : player_interface {
   std::vector<info> infos_storage;
   std::mdspan<info, std::dims<2>> infos;
 
+  bool didnt_explode = false;
+  bool shouldnt_explode = false;
+
+  void check_explosion() {
+    contract_assert(!shouldnt_explode || didnt_explode);
+    shouldnt_explode = false;
+    didnt_explode = false;
+  }
+
   void new_game(const visible_state& new_state) override {
+    check_explosion();
     visible = &new_state;
     infos_storage.clear();
     infos_storage.resize(visible->width * visible->height, info::UNKNOWN);
@@ -38,8 +48,12 @@ struct deducing_player : player_interface {
   }
 
   position open_cell() override {
+    check_explosion();
     for (auto [x, y] : visible->position_range())
-      if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return {x, y};
+      if (visible->covered(x, y) && infos[x, y] == info::CLEAR) {
+        shouldnt_explode = true;
+        return {x, y};
+      }
     contract_assert(((deducing_player*)this)->nothing_deducible());
     return next_player->open_cell();
   }
@@ -108,6 +122,7 @@ struct deducing_player : player_interface {
   }
 
   void uncovered_cells(std::span<const position> cells) override {
+    if (!cells.empty()) didnt_explode = true;
     next_player->uncovered_cells(cells);
     for (auto p : cells) set_info(p, info::CLEAR);
   }
