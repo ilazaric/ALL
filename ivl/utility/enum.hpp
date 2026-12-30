@@ -47,6 +47,7 @@ template<typename E>
   requires std::is_enum_v<E>
 struct checked_enum_impl {
   struct type {
+    using underlying = E;
     E e;
     constexpr E get() const { return e; }
 
