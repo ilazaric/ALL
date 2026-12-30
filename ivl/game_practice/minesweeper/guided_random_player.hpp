@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ivl/format>
+#include <ivl/utility/enum_array>
 #include "info"
 #include "player_interface"
 #include <algorithm>
@@ -42,24 +43,11 @@ struct guided_random_player : player_interface {
 
     for (auto [x, y] : visible->position_range())
       if (!visible->covered(x, y)) {
-        // TODO: container, enum -> T
-        int8_t unknowns = 0;
-        int8_t clears = 0;
-        int8_t bombs = 0;
+        enum_array<info, int8_t> counts{};
         for (auto p : neighbours(x, y))
-          if (visible->in_bounds(p)) switch (infos[p.x, p.y].get()) {
-            case info::UNKNOWN.get():
-              ++unknowns;
-              break;
-            case info::BOMB.get():
-              ++bombs;
-              break;
-            case info::CLEAR.get():
-              ++clears;
-              break;
-            }
-        if (unknowns == 0) continue;
-        float current = (float)((*visible)[x, y] - bombs) / (float)unknowns;
+          if (visible->in_bounds(p)) ++counts[infos[p.x, p.y]];
+        if (counts[info::UNKNOWN] == 0) continue;
+        float current = (float)((*visible)[x, y] - counts[info::BOMB]) / (float)counts[info::UNKNOWN];
         for (auto p : neighbours(x, y))
           if (visible->in_bounds(p) && infos[p.x, p.y] == info::UNKNOWN)
             weights[p.x, p.y] = std::max(weights[p.x, p.y], current);

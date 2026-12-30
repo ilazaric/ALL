@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ivl/format>
+#include <ivl/utility/enum_array>
 #include "info"
 #include "player_interface"
 #include <algorithm>
@@ -61,25 +62,12 @@ struct deducing_player : player_interface {
     if (infos[x, y] == info::UNKNOWN) return;
     auto count = (*visible)[x, y];
     contract_assert(count >= 0 && count <= 8);
-    // TODO: container, enum -> T
-    int8_t unknowns = 0;
-    int8_t clears = 0;
-    int8_t bombs = 0;
+    enum_array<info, int8_t> counts;
     for (auto p : neighbours(x, y))
-      if (visible->in_bounds(p)) switch (infos[p.x, p.y].get()) {
-        case info::UNKNOWN.get():
-          ++unknowns;
-          break;
-        case info::BOMB.get():
-          ++bombs;
-          break;
-        case info::CLEAR.get():
-          ++clears;
-          break;
-        }
-    if (unknowns == 0) return;
-    if (count - bombs != 0 && count - bombs != unknowns) return;
-    info deduced = count == bombs ? info::CLEAR : info::BOMB;
+      if (visible->in_bounds(p)) ++counts[infos[p.x, p.y]];
+    if (counts[info::UNKNOWN] == 0) return;
+    if (count - counts[info::BOMB] != 0 && count - counts[info::BOMB] != counts[info::UNKNOWN]) return;
+    info deduced = count == counts[info::BOMB] ? info::CLEAR : info::BOMB;
     for (auto p : neighbours(x, y))
       if (visible->in_bounds(p) && infos[p.x, p.y] == info::UNKNOWN) set_info(p, deduced);
   }
