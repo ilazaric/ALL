@@ -17,4 +17,16 @@ std::array<position, 9> neighbours(size_t x, size_t y) {
 }
 
 std::array<position, 9> neighbours(position p) { return neighbours(p.x, p.y); }
+
+// Also known as L1.
+size_t manhattan_distance(position p, position q) {
+  auto f = [](size_t a, size_t b) { return a < b ? b - a : a - b; };
+  return f(p.x, q.x) + f(p.y, q.y);
+}
+
+// Also known as Linf.
+size_t max_distance(position p, position q) {
+  auto f = [](size_t a, size_t b) { return a < b ? b - a : a - b; };
+  return std::max(f(p.x, q.x), f(p.y, q.y));
+}
 } // namespace ivl::games::minesweeper

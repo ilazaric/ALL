@@ -12,8 +12,10 @@ namespace ivl::games::minesweeper {
 // Simple deduction on which are bombs, if no obvious move can be made it delegates.
 struct deducing_player : player_interface {
   player_interface* next_player;
+  bool do_set_delta;
 
-  explicit deducing_player(player_interface& next) : next_player(&next) {}
+  explicit deducing_player(player_interface& next, bool do_set_delta = false)
+      : next_player(&next), do_set_delta(do_set_delta) {}
 
   const visible_state* visible = nullptr;
 
@@ -51,6 +53,39 @@ struct deducing_player : player_interface {
     }
     // Even if no new info, we might've uncovered new cells since.
     for (auto q : neighbours(p)) check_deduction(q);
+    if (do_set_delta)
+      for (auto q : neighbours(p))
+        for (auto r : neighbours(q)) check_set_deduction(q, r);
+  }
+
+  void check_set_deduction(position p, position q) {
+    if (!visible->in_bounds(p) || visible->covered(p)) return;
+    if (!visible->in_bounds(q) || visible->covered(q)) return;
+    if (infos[p.x, p.y] == info::UNKNOWN) return;
+    if (infos[q.x, q.y] == info::UNKNOWN) return;
+    enum_array<info, int8_t> pn{};
+    for (auto c : neighbours(p))
+      if (visible->in_bounds(c)) ++pn[infos[c.x, c.y]];
+    enum_array<info, int8_t> qn{};
+    for (auto c : neighbours(q))
+      if (visible->in_bounds(c)) ++qn[infos[c.x, c.y]];
+    size_t overlap = 0;
+    for (auto c : neighbours(p))
+      if (visible->in_bounds(c) && infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) <= 1) ++overlap;
+    size_t pb = (*visible)[p] - pn[info::BOMB];
+    size_t qb = (*visible)[q] - qn[info::BOMB];
+    auto lambda = [&](position p, position q, info i) {
+      for (auto c : neighbours(p))
+        if (visible->in_bounds(c) && infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) > 1) set_info(c, i);
+    };
+    if (pb >= pn[info::UNKNOWN] - overlap && qb <= overlap && pb - (pn[info::UNKNOWN] - overlap) == qb) {
+      lambda(p, q, info::BOMB);
+      lambda(q, p, info::CLEAR);
+    }
+    if (qb >= qn[info::UNKNOWN] - overlap && pb <= overlap && qb - (qn[info::UNKNOWN] - overlap) == pb) {
+      lambda(p, q, info::CLEAR);
+      lambda(q, p, info::BOMB);
+    }
   }
 
   void check_deduction(position p) { return check_deduction(p.x, p.y); }
@@ -62,7 +97,7 @@ struct deducing_player : player_interface {
     if (infos[x, y] == info::UNKNOWN) return;
     auto count = (*visible)[x, y];
     contract_assert(count >= 0 && count <= 8);
-    enum_array<info, int8_t> counts;
+    enum_array<info, int8_t> counts{};
     for (auto p : neighbours(x, y))
       if (visible->in_bounds(p)) ++counts[infos[p.x, p.y]];
     if (counts[info::UNKNOWN] == 0) return;
@@ -77,6 +112,8 @@ struct deducing_player : player_interface {
     for (auto p : cells) set_info(p, info::CLEAR);
   }
 
-  std::string name() override { return fmt::format("deducing-player -> {}", next_player->name()); }
+  std::string name() override {
+    return fmt::format("deducing-player[do_set_delta={}] -> {}", do_set_delta, next_player->name());
+  }
 };
 } // namespace ivl::games::minesweeper

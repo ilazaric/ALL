@@ -69,7 +69,9 @@ void ivl_main(ivl::cmdline_parsing::implicit) {
   mine::deducing_player deducing(deducing_next);
   mine::guided_random_player deducing2_next(42);
   mine::deducing_player deducing2(deducing2_next);
-  std::vector<mine::player_interface*> players{&stupid, &random1, &random2, &deducing, &deducing2};
+  mine::guided_random_player deducing3_next(42);
+  mine::deducing_player deducing3(deducing3_next, true);
+  std::vector<mine::player_interface*> players{&stupid, &random1, &random2, &deducing, &deducing2, &deducing3};
   std::mt19937 prng(implicit_value("seed", 42ull));
   auto hiddens = mine::population(
     implicit_value<size_t>("board_count"), implicit_value<size_t>("width"), implicit_value<size_t>("height"),
