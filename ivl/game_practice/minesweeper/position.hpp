@@ -16,7 +16,17 @@ std::array<position, 9> neighbours(size_t x, size_t y) {
   return ret;
 }
 
+std::array<position, 25> neighbours2(size_t x, size_t y) {
+  std::array<position, 25> ret;
+  position* ptr = &ret[0];
+  for (size_t i = -2; i != 3; ++i)
+    for (size_t j = -2; j != 3; ++j) *ptr++ = {x + i, y + j};
+  return ret;
+}
+
 std::array<position, 9> neighbours(position p) { return neighbours(p.x, p.y); }
+
+std::array<position, 25> neighbours2(position p) { return neighbours2(p.x, p.y); }
 
 // Also known as L1.
 size_t manhattan_distance(position p, position q) {

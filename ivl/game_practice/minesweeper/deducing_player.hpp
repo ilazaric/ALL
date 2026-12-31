@@ -41,7 +41,10 @@ struct deducing_player : player_interface {
   }
 
   bool nothing_deducible() {
-    for (auto [x, y] : visible->position_range()) check_deduction(x, y);
+    for (auto p : visible->position_range()) check_deduction(p);
+    if (do_set_delta)
+      for (auto p : visible->position_range())
+        for (auto q : neighbours2(p)) check_set_deduction(p, q);
     for (auto [x, y] : visible->position_range())
       if (visible->covered(x, y) && infos[x, y] == info::CLEAR) return false;
     return true;
@@ -69,7 +72,7 @@ struct deducing_player : player_interface {
     for (auto q : neighbours(p)) check_deduction(q);
     if (do_set_delta)
       for (auto q : neighbours(p))
-        for (auto r : neighbours(q)) check_set_deduction(q, r);
+        for (auto r : neighbours2(q)) check_set_deduction(q, r);
   }
 
   void check_set_deduction(position p, position q) {
