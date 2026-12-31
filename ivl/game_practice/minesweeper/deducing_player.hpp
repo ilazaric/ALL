@@ -21,8 +21,6 @@ struct deducing_player : player_interface {
   const visible_state* visible = nullptr;
 
   shaped_vector<info, 2> infos;
-  // std::vector<info> infos_storage;
-  // std::mdspan<info, std::dims<2>> infos;
 
   bool didnt_explode = false;
   bool shouldnt_explode = false;
@@ -38,7 +36,6 @@ struct deducing_player : player_interface {
     visible = &new_state;
     infos.clear();
     infos.reshape(info::UNKNOWN, visible->width, visible->height);
-    // infos = std::mdspan(infos_storage.data(), visible->width, visible->height);
     next_player->new_game(new_state, infos);
   }
 

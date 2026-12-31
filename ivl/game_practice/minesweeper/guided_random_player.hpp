@@ -2,6 +2,7 @@
 
 #include <ivl/format>
 #include <ivl/utility/enum_array>
+#include <ivl/utility/shaped_vector>
 #include "info"
 #include "player_interface"
 #include <algorithm>
@@ -19,16 +20,14 @@ struct guided_random_player : player_interface {
   const visible_state* visible = nullptr;
   std::mdspan<const info, std::dims<2>> infos;
 
-  std::vector<float> weights_storage;
-  std::mdspan<float, std::dims<2>> weights;
+  shaped_vector<float, 2> weights;
 
   void new_game(const visible_state&) override { contract_assert(false); }
   void new_game(const visible_state& new_state, std::mdspan<info, std::dims<2>> new_infos) override {
     visible = &new_state;
     infos = new_infos;
-    weights_storage.clear();
-    weights_storage.resize(visible->width * visible->height, 0.0f);
-    weights = std::mdspan(weights_storage.data(), visible->width, visible->height);
+    weights.clear();
+    weights.reshape(0.0f, visible->width, visible->height);
   }
 
   position open_cell() override {
@@ -53,7 +52,7 @@ struct guided_random_player : player_interface {
             weights[p.x, p.y] = std::max(weights[p.x, p.y], current);
       }
 
-    base = std::ranges::min(weights_storage);
+    base = std::ranges::min(weights.data);
     contract_assert(base < 1 - 1e-5);
     position ret;
     size_t count = 0;
