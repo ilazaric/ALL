@@ -13,6 +13,8 @@
 
 // IVL execution_test('"$self" --board_count 100 --width 30 --height 16 --bomb_count 0')
 // IVL execution_test('"$self" --board_count 100 --width 30 --height 16 --bomb_count 99')
+// IVL execution_test('"$self" --first_move_free --board_count 100 --width 30 --height 16 --bomb_count 0')
+// IVL execution_test('"$self" --first_move_free --board_count 100 --width 30 --height 16 --bomb_count 99')
 
 namespace mine = ivl::games::minesweeper;
 
@@ -73,10 +75,15 @@ void ivl_main(ivl::cmdline_parsing::implicit) {
   mine::deducing_player deducing3(deducing3_next, true);
   std::vector<mine::player_interface*> players{&stupid, &random1, &random2, &deducing, &deducing2, &deducing3};
   std::mt19937 prng(implicit_value("seed", 42ull));
-  auto hiddens = mine::population(
-    implicit_value<size_t>("board_count"), implicit_value<size_t>("width"), implicit_value<size_t>("height"),
-    implicit_value<size_t>("bomb_count"), prng
-  );
+  auto hiddens = implicit_flag("first_move_free")
+                 ? mine::safe_first_population(
+                     implicit_value<size_t>("board_count"), implicit_value<size_t>("width"),
+                     implicit_value<size_t>("height"), implicit_value<size_t>("bomb_count"), prng
+                   )
+                 : mine::population(
+                     implicit_value<size_t>("board_count"), implicit_value<size_t>("width"),
+                     implicit_value<size_t>("height"), implicit_value<size_t>("bomb_count"), prng
+                   );
   auto outcomes = mine::evaluate_broadcast(hiddens, players);
   ivl::pretty_table table;
   table.append_row("name", "win count", "loss count", "win percentage");

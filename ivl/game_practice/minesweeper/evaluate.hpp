@@ -12,15 +12,16 @@ enum class outcome_raw { WIN, LOSS };
 using outcome = checked_enum<outcome_raw>;
 
 outcome evaluate(const hidden_state& hidden, player_interface& player, std::vector<position>* moves = nullptr) {
+  // hidden.println();
+  // if (hidden.first_move) fmt::println("({}, {})", hidden.first_move->x, hidden.first_move->y);
+  // fmt::println();
   visible_state visible(hidden);
   player.new_game(std::as_const(visible));
   std::vector<position> uncovered;
-  while (!visible.finished()) {
-    position p = player.open_cell();
+  auto uncover = [&](position p) {
     contract_assert(visible.in_bounds(p));
     contract_assert(visible.covered(p));
-    if (moves) moves->push_back(p);
-    if (hidden[p]) return outcome::LOSS;
+    contract_assert(!hidden[p]);
     uncovered.clear();
     uncovered.push_back(p);
     for (size_t i = 0; i < uncovered.size(); ++i) {
@@ -36,6 +37,15 @@ outcome evaluate(const hidden_state& hidden, player_interface& player, std::vect
     }
     visible.uncovered += uncovered.size();
     player.uncovered_cells(std::as_const(uncovered));
+  };
+  if (hidden.first_move) uncover(*hidden.first_move);
+  while (!visible.finished()) {
+    position p = player.open_cell();
+    contract_assert(visible.in_bounds(p));
+    contract_assert(visible.covered(p));
+    if (moves) moves->push_back(p);
+    if (hidden[p]) return outcome::LOSS;
+    uncover(p);
   }
   return outcome::WIN;
 }

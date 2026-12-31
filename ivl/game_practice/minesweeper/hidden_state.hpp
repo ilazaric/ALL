@@ -14,6 +14,32 @@ struct hidden_state {
   size_t height;
   size_t bomb_count;
   std::vector<bool> data;
+  std::optional<position> first_move;
+
+  hidden_state(size_t width, size_t height, size_t bomb_count, position first, auto&& prng) pre(width) pre(height) pre(
+    bomb_count <= width * height
+  ) pre(first.x < width && first.y < height)
+      : width(width), height(height), bomb_count(bomb_count), data(width * height, false), first_move(first) {
+    auto leftover = bomb_count;
+    auto total = width * height;
+    for (auto [x, y] : neighbours(first))
+      if (x < width && y < height) --total, data[x * height + y] = true;
+    contract_assert(leftover <= total);
+    size_t offset = 0;
+    // if (first.x == 1 && first.y == 2) {
+    //   fmt::println("dbg: {}", total);
+    //   println();
+    //   fmt::println();
+    // }
+    for (auto i : std::views::indices(total)) {
+      while (data[i + offset]) data[i + offset++] = false;
+      data[i + offset] = std::uniform_int_distribution<size_t>(0, total - i - 1)(prng) < leftover;
+      if (data[i + offset]) --leftover;
+    }
+    while (total + offset < width * height && data[total + offset]) data[total + offset++] = false;
+    contract_assert(leftover == 0);
+    contract_assert(total + offset == width * height);
+  }
 
   hidden_state(size_t width, size_t height, size_t bomb_count, auto&& prng) pre(bomb_count <= width * height)
       : width(width), height(height), bomb_count(bomb_count), data(width * height, false) {
@@ -62,6 +88,17 @@ struct hidden_state {
 std::vector<hidden_state> population(size_t n, size_t width, size_t height, size_t bomb_count, auto&& prng) {
   return std::vector<hidden_state>(std::from_range, std::views::indices(n) | std::views::transform([&](auto) {
                                                       return hidden_state(width, height, bomb_count, prng);
+                                                    }));
+}
+
+std::vector<hidden_state> safe_first_population(size_t n, size_t width, size_t height, size_t bomb_count, auto&& prng) {
+  return std::vector<hidden_state>(std::from_range, std::views::indices(n) | std::views::transform([&](auto) {
+                                                      return hidden_state(
+                                                        width, height, bomb_count,
+                                                        {std::uniform_int_distribution<size_t>(0, width - 1)(prng),
+                                                         std::uniform_int_distribution<size_t>(0, height - 1)(prng)},
+                                                        prng
+                                                      );
                                                     }));
 }
 } // namespace ivl::games::minesweeper
