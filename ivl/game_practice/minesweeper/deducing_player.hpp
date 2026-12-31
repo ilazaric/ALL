@@ -2,6 +2,7 @@
 
 #include <ivl/format>
 #include <ivl/utility/enum_array>
+#include <ivl/utility/shaped_vector>
 #include "info"
 #include "player_interface"
 #include <algorithm>
@@ -19,8 +20,9 @@ struct deducing_player : player_interface {
 
   const visible_state* visible = nullptr;
 
-  std::vector<info> infos_storage;
-  std::mdspan<info, std::dims<2>> infos;
+  shaped_vector<info, 2> infos;
+  // std::vector<info> infos_storage;
+  // std::mdspan<info, std::dims<2>> infos;
 
   bool didnt_explode = false;
   bool shouldnt_explode = false;
@@ -34,9 +36,9 @@ struct deducing_player : player_interface {
   void new_game(const visible_state& new_state) override {
     check_explosion();
     visible = &new_state;
-    infos_storage.clear();
-    infos_storage.resize(visible->width * visible->height, info::UNKNOWN);
-    infos = std::mdspan(infos_storage.data(), visible->width, visible->height);
+    infos.clear();
+    infos.reshape(info::UNKNOWN, visible->width, visible->height);
+    // infos = std::mdspan(infos_storage.data(), visible->width, visible->height);
     next_player->new_game(new_state, infos);
   }
 
