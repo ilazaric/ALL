@@ -21,6 +21,7 @@ struct deducing_player : player_interface {
   const visible_state* visible = nullptr;
 
   shaped_vector<info, 2> infos;
+  shaped_vector<enum_array<info, int8_t>, 2> locals;
 
   bool didnt_explode = false;
   bool shouldnt_explode = false;
@@ -36,6 +37,11 @@ struct deducing_player : player_interface {
     visible = &new_state;
     infos.clear();
     infos.reshape(info::UNKNOWN, visible->width, visible->height);
+    locals.clear();
+    locals.reshape(enum_array<info, int8_t>{}, visible->width, visible->height);
+    for (auto [x, y] : visible->position_range())
+      locals[x, y][info::UNKNOWN] =
+        (3 - (x == 0) - (x == visible->width - 1)) * (3 - (y == 0) - (y == visible->height - 1));
     next_player->new_game(new_state, infos);
   }
 
@@ -66,6 +72,8 @@ struct deducing_player : player_interface {
     if (infos[p.x, p.y] != i) {
       contract_assert(infos[p.x, p.y] == info::UNKNOWN);
       infos[p.x, p.y] = i;
+      for (auto q : neighbours(p))
+        if (visible->in_bounds(q)) ++locals[q.x, q.y][i], --locals[q.x, q.y][info::UNKNOWN];
     }
     // Even if no new info, we might've uncovered new cells since.
     for (auto q : neighbours(p)) check_deduction(q);
@@ -79,12 +87,8 @@ struct deducing_player : player_interface {
     if (!visible->in_bounds(q) || visible->covered(q)) return;
     if (infos[p.x, p.y] == info::UNKNOWN) return;
     if (infos[q.x, q.y] == info::UNKNOWN) return;
-    enum_array<info, int8_t> pn{};
-    for (auto c : neighbours(p))
-      if (visible->in_bounds(c)) ++pn[infos[c.x, c.y]];
-    enum_array<info, int8_t> qn{};
-    for (auto c : neighbours(q))
-      if (visible->in_bounds(c)) ++qn[infos[c.x, c.y]];
+    auto pn = locals[p.x, p.y];
+    auto qn = locals[q.x, q.y];
     size_t overlap = 0;
     for (auto c : neighbours(p))
       if (visible->in_bounds(c) && infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) <= 1) ++overlap;
@@ -113,9 +117,7 @@ struct deducing_player : player_interface {
     if (infos[x, y] == info::UNKNOWN) return;
     auto count = (*visible)[x, y];
     contract_assert(count >= 0 && count <= 8);
-    enum_array<info, int8_t> counts{};
-    for (auto p : neighbours(x, y))
-      if (visible->in_bounds(p)) ++counts[infos[p.x, p.y]];
+    auto counts = locals[x, y];
     if (counts[info::UNKNOWN] == 0) return;
     if (count - counts[info::BOMB] != 0 && count - counts[info::BOMB] != counts[info::UNKNOWN]) return;
     info deduced = count == counts[info::BOMB] ? info::CLEAR : info::BOMB;
