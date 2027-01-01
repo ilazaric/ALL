@@ -49,9 +49,13 @@ struct shaped_vector {
   auto&& operator[](this Self&& self, Is... is) {
     return std::forward_like<Self>(self.shape[is...]);
   }
-};
 
-// template<typename ElementType, typename... Is>
-//   requires((std::is_convertible_v<Is, size_t> && ...) && sizeof...(Is) > 0)
-// explicit shaped_vector(ElementType, Is...) -> shaped_vector<ElementType, sizeof...(Is)>;
+  template<typename Self, typename I>
+    requires(!std::is_convertible_v<I, size_t>)
+  auto&& operator[](this Self&& self, I i) {
+    auto&& [... is] = i;
+    static_assert(sizeof...(is) == N);
+    return std::forward_like<Self>(self.shape[is...]);
+  }
+};
 } // namespace ivl

@@ -1,27 +1,18 @@
 #pragma once
 
+#include <ivl/utility/shaped_vector>
 #include "common_state"
 #include "position"
 #include <cstddef>
-#include <vector>
 
 namespace ivl::games::minesweeper {
-struct visible_state : common_state {
+struct visible_state : common_state, shaped_vector<int8_t, 2> {
   size_t uncovered = 0;
-  std::vector<int8_t> data;
 
   visible_state(size_t width, size_t height, size_t bomb_count) pre(bomb_count <= width * height)
-      : common_state(width, height, bomb_count), data(width * height, (int8_t)-1) {}
+      : common_state(width, height, bomb_count), shaped_vector(-1, width, height) {}
 
   explicit visible_state(const common_state& common) : visible_state(common.width, common.height, common.bomb_count) {}
-
-  auto to_mdspan(this auto&& self) { return std::mdspan(self.data.data(), self.width, self.height); }
-
-  decltype(auto) operator[](this auto&& self, size_t x, size_t y) pre(x < self.width) pre(y < self.height) {
-    return self.to_mdspan()[x, y];
-  }
-
-  decltype(auto) operator[](this auto&& self, position p) { return self[p.x, p.y]; }
 
   bool finished() const { return uncovered + bomb_count == width * height; }
 

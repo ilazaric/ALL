@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ivl/format>
+#include <ivl/utility/shaped_vector>
 #include "common_state"
 #include "position"
 #include <cstddef>
@@ -11,17 +12,16 @@
 #include <vector>
 
 namespace ivl::games::minesweeper {
-struct hidden_state : common_state {
-  std::vector<bool> data;
+struct hidden_state : common_state, shaped_vector<bool, 2> {
   std::optional<position> first_move;
 
   hidden_state(size_t width, size_t height, size_t bomb_count, position first, auto&& prng) pre(width) pre(height) pre(
     bomb_count <= width * height
   ) pre(first.x < width && first.y < height)
-      : common_state(width, height, bomb_count), data(width * height, false), first_move(first) {
+      : common_state(width, height, bomb_count), shaped_vector(false, width, height), first_move(first) {
     auto leftover = bomb_count;
     auto total = width * height;
-    for (auto [x, y] : neighbour_range(first)) --total, data[x * height + y] = true;
+    for (auto p : neighbour_range(first)) --total, (*this)[p] = true;
     contract_assert(leftover <= total);
     size_t offset = 0;
     for (auto i : std::views::indices(total)) {
@@ -35,7 +35,7 @@ struct hidden_state : common_state {
   }
 
   hidden_state(size_t width, size_t height, size_t bomb_count, auto&& prng) pre(bomb_count <= width * height)
-      : common_state(width, height, bomb_count), data(width * height, false) {
+      : common_state(width, height, bomb_count), shaped_vector(false, width, height) {
     auto leftover = bomb_count;
     for (auto i : std::views::indices(width * height)) {
       data[i] = std::uniform_int_distribution<size_t>(0, width * height - i - 1)(prng) < leftover;
@@ -46,29 +46,20 @@ struct hidden_state : common_state {
 
   // If you want to do your own bomb placement.
   hidden_state(size_t width, size_t height, size_t bomb_count) pre(bomb_count <= width * height)
-      : common_state(width, height, bomb_count), data(width * height, false) {
+      : common_state(width, height, bomb_count), shaped_vector(false, width, height) {
     for (auto i : std::views::indices(bomb_count)) data[i] = true;
   }
 
-  auto to_mdspan(this auto&& self) { return std::mdspan(self.data.data(), self.width, self.height); }
-
-  decltype(auto) operator[](this auto&& self, size_t x, size_t y) pre(x < self.width) pre(y < self.height) {
-    return self.to_mdspan()[x, y];
-  }
-
-  decltype(auto) operator[](this auto&& self, position p) { return self[p.x, p.y]; }
-
-  size_t count_neighbour_bombs(size_t x, size_t y) const pre(x < width) pre(y < height) {
+  size_t count_neighbour_bombs(size_t x, size_t y) const pre(in_bounds(x, y)) {
     size_t ret = 0;
     for (auto q : neighbour_range(x, y)) ret += (*this)[q];
     return ret;
   }
-
   size_t count_neighbour_bombs(position p) const { return count_neighbour_bombs(p.x, p.y); }
 
   void println(FILE* stream = stdout) const {
-    for (auto y : std::views::indices(height)) {
-      for (auto x : std::views::indices(width)) fmt::print(stream, "{}", (*this)[x, y] ? 'X' : '.');
+    for (auto y : height_range()) {
+      for (auto x : width_range()) fmt::print(stream, "{}", (*this)[x, y] ? 'X' : '.');
       fmt::println(stream);
     }
   }
