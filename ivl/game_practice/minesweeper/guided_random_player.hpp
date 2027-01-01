@@ -7,6 +7,7 @@
 #include "player_interface"
 #include <algorithm>
 #include <memory>
+#include <random>
 #include <ranges>
 
 namespace ivl::games::minesweeper {

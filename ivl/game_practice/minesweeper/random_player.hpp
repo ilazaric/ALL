@@ -3,6 +3,7 @@
 #include <ivl/format>
 #include "player_interface"
 #include <algorithm>
+#include <random>
 #include <ranges>
 
 namespace ivl::games::minesweeper {
