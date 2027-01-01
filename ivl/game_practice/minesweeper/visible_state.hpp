@@ -1,7 +1,6 @@
 #pragma once
 
 #include "common_state"
-#include "hidden_state"
 #include "position"
 #include <cstddef>
 #include <vector>
@@ -14,7 +13,7 @@ struct visible_state : common_state {
   visible_state(size_t width, size_t height, size_t bomb_count) pre(bomb_count <= width * height)
       : common_state(width, height, bomb_count), data(width * height, (int8_t)-1) {}
 
-  explicit visible_state(const hidden_state& hidden) : visible_state(hidden.width, hidden.height, hidden.bomb_count) {}
+  explicit visible_state(const common_state& common) : visible_state(common.width, common.height, common.bomb_count) {}
 
   auto to_mdspan(this auto&& self) { return std::mdspan(self.data.data(), self.width, self.height); }
 
