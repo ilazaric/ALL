@@ -72,8 +72,7 @@ struct deducing_player : player_interface {
     if (infos[p.x, p.y] != i) {
       contract_assert(infos[p.x, p.y] == info::UNKNOWN);
       infos[p.x, p.y] = i;
-      for (auto q : visible->neighbour_range(p))
-        ++locals[q.x, q.y][i], --locals[q.x, q.y][info::UNKNOWN];
+      for (auto q : visible->neighbour_range(p)) ++locals[q.x, q.y][i], --locals[q.x, q.y][info::UNKNOWN];
     }
     // Even if no new info, we might've uncovered new cells since.
     for (auto q : visible->neighbour_range(p)) check_deduction(q);
