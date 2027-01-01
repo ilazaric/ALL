@@ -73,7 +73,7 @@ struct deducing_player : player_interface {
       contract_assert(infos[p.x, p.y] == info::UNKNOWN);
       infos[p.x, p.y] = i;
       for (auto q : visible->neighbour_range(p))
-        if (visible->in_bounds(q)) ++locals[q.x, q.y][i], --locals[q.x, q.y][info::UNKNOWN];
+        ++locals[q.x, q.y][i], --locals[q.x, q.y][info::UNKNOWN];
     }
     // Even if no new info, we might've uncovered new cells since.
     for (auto q : visible->neighbour_range(p)) check_deduction(q);
@@ -91,12 +91,12 @@ struct deducing_player : player_interface {
     auto qn = locals[q.x, q.y];
     size_t overlap = 0;
     for (auto c : visible->neighbour_range(p))
-      if (visible->in_bounds(c) && infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) <= 1) ++overlap;
+      if (infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) <= 1) ++overlap;
     size_t pb = (*visible)[p] - pn[info::BOMB];
     size_t qb = (*visible)[q] - qn[info::BOMB];
     auto lambda = [&](position p, position q, info i) {
       for (auto c : visible->neighbour_range(p))
-        if (visible->in_bounds(c) && infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) > 1) set_info(c, i);
+        if (infos[c.x, c.y] == info::UNKNOWN && max_distance(c, q) > 1) set_info(c, i);
     };
     if (pb >= pn[info::UNKNOWN] - overlap && qb <= overlap && pb - (pn[info::UNKNOWN] - overlap) == qb) {
       lambda(p, q, info::BOMB);
@@ -122,7 +122,7 @@ struct deducing_player : player_interface {
     if (count - counts[info::BOMB] != 0 && count - counts[info::BOMB] != counts[info::UNKNOWN]) return;
     info deduced = count == counts[info::BOMB] ? info::CLEAR : info::BOMB;
     for (auto p : visible->neighbour_range(x, y))
-      if (visible->in_bounds(p) && infos[p.x, p.y] == info::UNKNOWN) set_info(p, deduced);
+      if (infos[p.x, p.y] == info::UNKNOWN) set_info(p, deduced);
   }
 
   void uncovered_cells(std::span<const position> cells) override {

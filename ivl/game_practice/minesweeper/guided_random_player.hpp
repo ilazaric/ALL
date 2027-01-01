@@ -43,13 +43,11 @@ struct guided_random_player : player_interface {
     for (auto [x, y] : visible->position_range())
       if (!visible->covered(x, y)) {
         enum_array<info, int8_t> counts{};
-        for (auto p : neighbours(x, y))
-          if (visible->in_bounds(p)) ++counts[infos[p.x, p.y]];
+        for (auto p : visible->neighbour_range(x, y)) ++counts[infos[p.x, p.y]];
         if (counts[info::UNKNOWN] == 0) continue;
         float current = (float)((*visible)[x, y] - counts[info::BOMB]) / (float)counts[info::UNKNOWN];
-        for (auto p : neighbours(x, y))
-          if (visible->in_bounds(p) && infos[p.x, p.y] == info::UNKNOWN)
-            weights[p.x, p.y] = std::max(weights[p.x, p.y], current);
+        for (auto p : visible->neighbour_range(x, y))
+          if (infos[p.x, p.y] == info::UNKNOWN) weights[p.x, p.y] = std::max(weights[p.x, p.y], current);
       }
 
     base = std::ranges::min(weights.data);

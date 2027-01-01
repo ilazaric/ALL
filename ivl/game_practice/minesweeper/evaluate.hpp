@@ -29,8 +29,8 @@ outcome evaluate(const hidden_state& hidden, player_interface& player, std::vect
       auto cnt = hidden.count_neighbour_bombs(p);
       visible[p] = (int8_t)cnt;
       if (cnt) continue;
-      for (auto q : neighbours(p))
-        if (visible.in_bounds(q) && visible.covered(q)) {
+      for (auto q : visible.neighbour_range(p))
+        if (visible.covered(q)) {
           uncovered.push_back(q);
           visible[q] = 0; // temporary
         }
