@@ -40,5 +40,19 @@ struct visible_state {
     return std::views::cartesian_product(width_range(), height_range()) |
            std::views::transform([](auto&& xy) { return position{std::get<0>(xy), std::get<1>(xy)}; });
   }
+
+  auto neighbour_n_range(size_t x, size_t y, size_t n) const {
+    return std::views::cartesian_product(
+             std::views::iota(x < n ? 0 : x - n, x + n + 1 > width ? width : x + n + 1),
+             std::views::iota(y < n ? 0 : y - n, y + n + 1 > height ? height : y + n + 1)
+           ) |
+           std::views::transform([](auto&& xy) { return position{std::get<0>(xy), std::get<1>(xy)}; });
+  }
+  auto neighbour_n_range(position p, size_t n) const { return neighbour_n_range(p.x, p.y, n); }
+
+  auto neighbour_range(position p) const { return neighbour_n_range(p, 1); }
+  auto neighbour_range(size_t x, size_t y) const { return neighbour_n_range(x, y, 1); }
+  auto neighbour_2_range(position p) const { return neighbour_n_range(p, 2); }
+  auto neighbour_2_range(size_t x, size_t y) const { return neighbour_n_range(x, y, 2); }
 };
 } // namespace ivl::games::minesweeper
